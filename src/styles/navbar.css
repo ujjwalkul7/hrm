@@ -1,0 +1,222 @@
+/* ==========================================================================
+   TEAMFLOW ALWAYS-VISIBLE PERMANENT FIXED NAVBAR (SCROLL PROOF)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght=500;600;700;800;900&display=swap');
+
+/* Strict viewport override - forces container to stay locked on screen */
+.navbar-wrapper {
+  position: fixed !important;
+  top: 20px !important; /* Screen ke top se perfectly locked gap */
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  padding: 0 24px !important;
+  box-sizing: border-box !important;
+  
+  /* Absolute highest priority layer across all page components */
+  z-index: 999999 !important; 
+  pointer-events: none !important; /* Empty side spaces clickable rahein */
+}
+
+.navbar {
+  width: 100% !important;
+  max-width: 1200px !important;
+  margin: 0 auto !important;
+  pointer-events: auto !important; /* Clicks code elements inside correctly */
+  
+  /* 1. Strict Pure Solid Matte Dark Background (No see-through text chaos) */
+ background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  backdrop-filter: none !important; 
+  -webkit-backdrop-filter: none !important;
+  
+  /* 2. Absolute Capsule Border Radius matching the design guidelines */
+  border-radius: 9999px !important; 
+  
+  /* 3. Microscopic luxury white edge line for high contrast definition */
+  border: 1px solid rgba(255, 255, 255, 0.08) !important; 
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+  
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-container {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding: 10px 24px !important; 
+}
+
+/* ─── BRAND LOGO (SOLID WHITE CONTRAST) ─── */
+.nav-logo {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-size: 19px !important;
+  font-weight: 800 !important; 
+  color: #ffffff !important; 
+  text-decoration: none !important;
+  letter-spacing: -0.04em !important;
+  user-select: none;
+}
+
+.logo-icon {
+  background: linear-gradient(135deg, #c7d2fe 0%, #818cf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: 23px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+}
+
+/* ─── CENTER NAVIGATION LAYOUT ─── */
+.nav-menu-wrapper {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex: 1;
+  margin-left: 64px !important;
+}
+
+.nav-menu {
+  display: flex !important;
+  align-items: center !important;
+  list-style: none !important;
+  gap: 4px !important; 
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* ─── NAV LINKS ─── */
+.nav-link {
+  position: relative;
+  text-decoration: none;
+  color: #94a3b8 !important; 
+  font-size: 14px !important; 
+  font-weight: 600 !important; 
+  letter-spacing: -0.01em !important; 
+  padding: 8px 16px !important;
+  border-radius: 9999px !important; 
+  transition: all 0.2s ease;
+  user-select: none;
+  outline: none;
+}
+
+.nav-link:hover {
+  color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.nav-link.active {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  background: #6366f1 !important;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4) !important;
+}
+
+/* ─── RIGHT CTA UTILITIES ─── */
+.nav-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 20px !important;
+}
+
+.btn-login {
+  text-decoration: none !important;
+  color: #cbd5e1 !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  transition: color 0.2s ease;
+}
+
+.btn-login:hover {
+  color: #ffffff !important;
+}
+
+.btn-signup {
+  text-decoration: none !important;
+  background: #ffffff !important;
+  color: #0f172a !important; 
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  padding: 9px 20px !important;
+  border-radius: 9999px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.btn-signup:hover {
+  background: #f8fafc !important;
+  transform: translateY(-0.5px) !important;
+  box-shadow: 0 8px 20px rgba(255, 255, 255, 0.2) !important;
+}
+
+/* ─── HAMBURGER (MOBILE STRUCTURE) ─── */
+.nav-hamburger {
+  display: none !important;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.nav-hamburger span {
+  width: 18px;
+  height: 2px;
+  background-color: #ffffff;
+  border-radius: 2px;
+}
+
+/* ==========================================================================
+   MOBILE EXPANSION MECHANICS
+   ========================================================================== */
+@media screen and (max-width: 900px) {
+  .nav-hamburger {
+    display: flex !important;
+  }
+
+  .nav-menu-wrapper {
+    position: absolute !important;
+    top: calc(100% + 12px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    background: #0b0f19 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 24px !important;
+    padding: 24px !important;
+    margin-left: 0 !important;
+    gap: 20px !important;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5) !important;
+  }
+
+  .nav-menu-wrapper.active {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: translateY(0) !important;
+  }
+
+  .nav-menu {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+
+  .nav-link {
+    width: 100% !important;
+    display: block !important;
+    padding: 12px 20px !important;
+    box-sizing: border-box !important;
+    border-radius: 12px !important;
+  }
+}

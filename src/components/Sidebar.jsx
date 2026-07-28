@@ -1,0 +1,305 @@
+// import { NavLink } from "react-router-dom";
+
+// import {
+//   LayoutDashboard,
+//   Calendar,
+//   CheckSquare,
+//   Users,
+//   Briefcase,
+//   FileText,
+//   Rocket // 🌟 Added a clean icon for branding
+// } from "lucide-react";
+
+// export default function Sidebar() {
+//   const linkClass = ({ isActive }) =>
+//     isActive ? "item active" : "item";
+
+//   return (
+//     <div className="sidebar">
+//       {/* 🌟 Pure, Clean Tech Branding (No more ugly black box!) */}
+//       <div className="sidebar-brand">
+//         <div className="logo-area">
+//           <Rocket size={18} className="brand-icon" />
+//           <span className="logo">LaunchOS</span>
+//         </div>
+//         <div className="sub">Acme Startup · 12 members</div>
+//       </div>
+
+//       <div className="section">
+//         <div className="title">WORKSPACE</div>
+
+//         <NavLink to="/dashboard" className={linkClass}>
+//           <div className="row">
+//             <LayoutDashboard size={16} />
+//             <span>Dashboard</span>
+//           </div>
+//         </NavLink>
+
+//         <NavLink to="/huddle" className={linkClass}>
+//           <div className="row">
+//             <Calendar size={16} />
+//             <span>Daily huddle</span>
+//           </div>
+//         </NavLink>
+
+//         <NavLink to="/tasks" className={linkClass}>
+//           <div className="row">
+//             <CheckSquare size={16} />
+//             <span>Tasks</span>
+//           </div>
+//         </NavLink>
+//       </div>
+
+//       <div className="section">
+//         <div className="title">PEOPLE</div>
+
+//         <NavLink to="/team" className={linkClass}>
+//           <div className="row">
+//             <Users size={16} />
+//             <span>Team & roles</span>
+//           </div>
+//         </NavLink>
+
+//         <NavLink to="/hiring" className={linkClass}>
+//           <div className="row">
+//             <Briefcase size={16} />
+//             <span>Hiring pipeline</span>
+//           </div>
+//         </NavLink>
+//       </div>
+
+//       <div className="section">
+//         <div className="title">DOCUMENTS</div>
+
+//         <NavLink to="/templates" className={linkClass}>
+//           <div className="row">
+//             <FileText size={16} />
+//             <span>Templates</span>
+//           </div>
+//         </NavLink>
+//       </div>
+//     </div>
+//   );
+// }
+
+
+
+// import { NavLink, useNavigate } from "react-router-dom";
+// import { useContext } from "react";
+// import { AuthContext } from "../context/AuthContext";
+// import {
+//   LayoutDashboard,
+//   Calendar,
+//   CheckSquare,
+//   Users,
+//   Briefcase,
+//   FileText,
+//   Rocket,
+//   LogOut
+// } from "lucide-react";
+
+// export default function Sidebar() {
+//   const { currentUser, logoutUser } = useContext(AuthContext);
+//   const navigate = useNavigate();
+
+//   const linkClass = ({ isActive }) => isActive ? "item active" : "item";
+
+//   const handleLogout = () => {
+//     logoutUser();
+//     navigate("/");
+//   };
+
+//   return (
+//     <div className="sidebar" style={{ display: 'flex', flexDirection: 'column', height: '100vh', justifyContent: 'space-between' }}>
+//       <div>
+//         {/* Branding Area */}
+//         <div className="sidebar-brand">
+//           <div className="logo-area">
+//             <Rocket size={18} className="brand-icon" />
+//             <span className="logo">LaunchOS</span>
+//           </div>
+//           <div className="sub">Acme Startup · 12 members</div>
+//         </div>
+
+//         {/* WORKSPACE SECTION */}
+//         <div className="section">
+//           <div className="title">WORKSPACE</div>
+//           <NavLink to="/dashboard" className={linkClass}>
+//             <div className="row">
+//               <LayoutDashboard size={16} />
+//               <span>Dashboard</span>
+//             </div>
+//           </NavLink>
+//           <NavLink to="/huddle" className={linkClass}>
+//             <div className="row">
+//               <Calendar size={16} />
+//               <span>Daily huddle</span>
+//             </div>
+//           </NavLink>
+//           <NavLink to="/tasks" className={linkClass}>
+//             <div className="row">
+//               <CheckSquare size={16} />
+//               <span>Tasks</span>
+//             </div>
+//           </NavLink>
+//         </div>
+
+//         {/* PEOPLE SECTION */}
+//         <div className="section">
+//           <div className="title">PEOPLE</div>
+//           <NavLink to="/team" className={linkClass}>
+//             <div className="row">
+//               <Users size={16} />
+//               <span>Team & roles</span>
+//             </div>
+//           </NavLink>
+//           <NavLink to="/hiring" className={linkClass}>
+//             <div className="row">
+//               <Briefcase size={16} />
+//               <span>Hiring pipeline</span>
+//             </div>
+//           </NavLink>
+//         </div>
+
+//         {/* DOCUMENTS SECTION */}
+//         <div className="section">
+//           <div className="title">DOCUMENTS</div>
+//           <NavLink to="/templates" className={linkClass}>
+//             <div className="row">
+//               <FileText size={16} />
+//               <span>Templates</span>
+//             </div>
+//           </NavLink>
+//         </div>
+//       </div>
+
+//       {/* 👤 Live User Console Profile & Logout Block */}
+//       {currentUser && (
+//         <div className="sidebar-footer" style={{ padding: '16px', borderTop: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#f8fafc' }}>
+//           <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', marginRight: '8px' }}>
+//             <span style={{ fontSize: '13px', fontWeight: '6px', color: '#1e293b', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>{currentUser.name}</span>
+//             <span style={{ fontSize: '11px', color: '#64748b', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>{currentUser.email}</span>
+//           </div>
+//           <button onClick={handleLogout} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', display: 'flex', alignItems: 'center', padding: '4px' }} title="Logout Account">
+//             <LogOut size={16} />
+//           </button>
+//         </div>
+//       )}
+//     </div>
+//   );
+// }
+
+
+
+
+
+
+import { NavLink, useNavigate } from "react-router-dom";
+import { useContext } from "react";
+import { AuthContext } from "../context/AuthContext";
+import "../styles/sidebar.css"
+import {
+  LayoutDashboard,
+  Calendar,
+  CheckSquare,
+  Users,
+  Briefcase,
+  FileText,
+  Rocket,
+  LogOut
+} from "lucide-react";
+
+export default function Sidebar() {
+  const { currentUser, logoutUser } = useContext(AuthContext);
+  const navigate = useNavigate();
+
+  const linkClass = ({ isActive }) => (isActive ? "item active" : "item");
+
+  const handleLogout = () => {
+    logoutUser();
+    navigate("/");
+  };
+
+  return (
+    <aside className="sidebar">
+      {/* Top Navigation Block */}
+      <div className="sidebar-top">
+        <div className="sidebar-brand">
+          <div className="logo-area">
+            <Rocket size={18} className="brand-icon" />
+            <span className="logo">LaunchOS</span>
+          </div>
+          <div className="sub">Acme Startup · 12 members</div>
+        </div>
+
+        {/* WORKSPACE SECTION */}
+        <div className="section">
+          <div className="title">WORKSPACE</div>
+          <NavLink to="/dashboard" className={linkClass}>
+            <div className="row">
+              <LayoutDashboard size={16} />
+              <span>Dashboard</span>
+            </div>
+          </NavLink>
+          <NavLink to="/huddle" className={linkClass}>
+            <div className="row">
+              <Calendar size={16} />
+              <span>Daily huddle</span>
+            </div>
+          </NavLink>
+          <NavLink to="/tasks" className={linkClass}>
+            <div className="row">
+              <CheckSquare size={16} />
+              <span>Tasks</span>
+            </div>
+          </NavLink>
+        </div>
+
+        {/* PEOPLE SECTION */}
+        <div className="section">
+          <div className="title">PEOPLE</div>
+          <NavLink to="/team" className={linkClass}>
+            <div className="row">
+              <Users size={16} />
+              <span>Team & roles</span>
+            </div>
+          </NavLink>
+          <NavLink to="/hiring" className={linkClass}>
+            <div className="row">
+              <Briefcase size={16} />
+              <span>Hiring pipeline</span>
+            </div>
+          </NavLink>
+        </div>
+
+        {/* DOCUMENTS SECTION */}
+        <div className="section">
+          <div className="title">DOCUMENTS</div>
+          <NavLink to="/templates" className={linkClass}>
+            <div className="row">
+              <FileText size={16} />
+              <span>Templates</span>
+            </div>
+          </NavLink>
+        </div>
+      </div>
+
+      {/* 👤 User Profile Footer */}
+      {currentUser && (
+        <div className="sidebar-footer">
+          <div className="user-details">
+            <span className="user-name">{currentUser.name || "Adit Gupta"}</span>
+            <span className="user-email">{currentUser.email || "aditguptaad@gmail.com"}</span>
+          </div>
+          <button
+            onClick={handleLogout}
+            className="logout-btn"
+            title="Logout Account"
+          >
+            <LogOut size={16} />
+          </button>
+        </div>
+      )}
+    </aside>
+  );
+}

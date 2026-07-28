@@ -1,0 +1,390 @@
+/* 
+.schedule-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+
+.repeat-row {
+  display: flex;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.repeat-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: white;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.repeat-btn:hover {
+  background: #eef2ff;
+  color: #4f46e5;
+}
+
+
+.repeat-btn.active {
+  background: #4f46e5;
+  color: white;
+  border: none;
+}
+
+
+.participants-box {
+  width: 90%;
+  height: 140px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  resize: none;
+  font-size: 14px;
+}
+
+.participants-container {
+  margin-top: 15px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.chip {
+  background: #e0e7ff;
+  padding: 6px 10px;
+  border-radius: 20px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.chip span {
+  cursor: pointer;
+}
+
+.suggestions {
+  margin-top: 5px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.suggestion-item {
+  padding: 6px;
+  cursor: pointer;
+}
+
+.suggestion-item:hover {
+  background: #f3f4f6;
+}
+
+
+
+@media (max-width: 1024px) {
+
+  .schedule-row {
+    flex-wrap: wrap;
+  }
+
+  .participants-box {
+    width: 100%;
+  }
+}
+
+
+@media (max-width: 768px) {
+
+
+  .schedule-row {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+ 
+  .repeat-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .repeat-btn {
+    flex: 1;
+    text-align: center;
+    padding: 8px;
+    font-size: 13px;
+  }
+
+
+  .participants-box {
+    width: 100%;
+    height: 120px;
+    font-size: 13px;
+  }
+
+
+  .chips {
+    gap: 6px;
+  }
+
+  .chip {
+    font-size: 12px;
+    padding: 5px 8px;
+  }
+
+ 
+  .suggestions {
+    max-height: 100px;
+  }
+}
+
+
+@media (max-width: 480px) {
+
+  .repeat-btn {
+    font-size: 12px;
+    padding: 6px;
+  }
+
+  .participants-box {
+    height: 100px;
+    padding: 10px;
+  }
+
+  .chip {
+    font-size: 11px;
+  }
+
+  .suggestion-item {
+    font-size: 13px;
+  }
+}
+
+
+
+ */
+
+
+
+
+/* ==========================================================================
+   HUDDLE CONTAINER & CARDS OVERRIDES
+   ========================================================================== */
+
+.huddle-container {
+  width: 100% !important;
+  max-width: 1000px !important;
+  margin: 0 auto !important;
+  box-sizing: border-box !important;
+}
+
+/* Outer Cards */
+.card {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  padding: 20px !important;
+  margin-bottom: 20px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Top Header */
+.top-header {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  width: 100% !important;
+  margin-bottom: 24px !important;
+  box-sizing: border-box !important;
+  gap: 16px;
+}
+
+.top-header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.huddle-header-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+/* Join Input Area */
+.join-input-group {
+  display: flex !important;
+  gap: 12px !important;
+  margin-top: 12px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.join-input-group input {
+  flex: 1 !important;
+  min-width: 0 !important;
+  padding: 10px 14px !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  font-size: 14px !important;
+  outline: none !important;
+  box-sizing: border-box !important;
+  background: #ffffff !important;
+}
+
+.join-input-group button {
+  padding: 10px 20px !important;
+  background-color: #4f46e5 !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+}
+
+/* Base Buttons */
+.btn {
+  padding: 10px 18px !important;
+  border-radius: 8px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+}
+
+.btn.primary {
+  background: #4f46e5 !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+
+/* Schedule Elements */
+.schedule-row {
+  display: flex !important;
+  gap: 12px !important;
+  margin-top: 12px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.schedule-row input,
+.schedule-row select {
+  flex: 1 !important;
+  min-width: 0 !important;
+  padding: 10px !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  font-size: 14px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.repeat-row {
+  display: flex !important;
+  gap: 10px !important;
+  margin: 16px 0 !important;
+  flex-wrap: wrap !important;
+}
+
+.repeat-btn {
+  padding: 8px 14px !important;
+  border-radius: 8px !important;
+  border: 1px solid #e5e7eb !important;
+  background: #ffffff !important;
+  cursor: pointer !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  box-sizing: border-box !important;
+}
+
+.repeat-btn.active {
+  background: #4f46e5 !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+
+.participants-container {
+  margin-top: 15px !important;
+  width: 100% !important;
+}
+
+.chips {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  margin-bottom: 8px !important;
+}
+
+.chip {
+  background: #e0e7ff !important;
+  color: #3730a3 !important;
+  padding: 6px 10px !important;
+  border-radius: 20px !important;
+  display: flex !important;
+  gap: 6px !important;
+  align-items: center !important;
+  font-size: 13px !important;
+}
+
+.meeting-item {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 12px 14px !important;
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  margin-top: 10px !important;
+  gap: 12px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS (Mobile & Small Screens Only)
+   ========================================================================== */
+
+@media screen and (max-width: 600px) {
+  .top-header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+
+  .huddle-header-actions {
+    width: 100% !important;
+  }
+
+  .huddle-header-actions button {
+    flex: 1 !important;
+  }
+
+  .join-input-group {
+    flex-direction: column !important;
+  }
+
+  .join-input-group button {
+    width: 100% !important;
+  }
+
+  .schedule-row {
+    flex-direction: column !important;
+  }
+
+  .meeting-item {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+}

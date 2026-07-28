@@ -1,0 +1,195 @@
+/* 🎨 UI Global Variable Matrix for Huddle Module */
+:root {
+  --huddle-bg: #f4f6fa;
+  --huddle-card-bg: #ffffff;
+  --huddle-text-main: #1e293b;
+  --huddle-text-muted: #64748b;
+  --huddle-primary: #4f46e5;
+  --huddle-primary-hover: #4338ca;
+  --huddle-border: #e2e8f0;
+}
+
+/* Page Scoped Container Wrapper */
+.huddle-page-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+/* Form layouts adjustments */
+.join-form-wrapper {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+  align-items: center;
+}
+
+.meet-input {
+  flex: 1;
+  padding: 12px 16px;
+  border: 1px solid var(--huddle-border);
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.meet-input:focus {
+  border-color: var(--huddle-primary);
+}
+
+.join-btn {
+  white-space: nowrap;
+  height: 44px;
+}
+
+/* Extra Margin For the Scheduled Meetings List Block */
+.list-margin {
+  margin-top: 24px;
+}
+
+/* Vertical Core Dynamic List styling */
+.vertical-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.full-item {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Form Controls and Layout Grid Matrix for Schedule Screen */
+.schedule-form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.form-control {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  border: 1px solid var(--huddle-border);
+  border-radius: 8px;
+  font-size: 14px;
+  background: #ffffff;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.form-control:focus {
+  border-color: var(--huddle-primary);
+}
+
+.select-box {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 16px;
+  padding-right: 40px;
+}
+
+.inline-row {
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+}
+
+/* Frequency Buttons Configuration Array */
+.frequency-selector {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.freq-btn {
+  padding: 10px 20px;
+  border: 1px solid var(--huddle-border);
+  background: #ffffff;
+  color: var(--huddle-text-main);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.freq-btn:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.freq-btn.active {
+  background: var(--huddle-primary);
+  color: #ffffff;
+  border-color: var(--huddle-primary);
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);
+}
+
+/* Bottom Actions Control Row */
+.submit-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.submit-invite-btn {
+  min-width: 140px;
+  height: 46px;
+}
+
+/* 📱 Responsive Mobile Fluid Overrides */
+@media (max-width: 768px) {
+  .inline-row {
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .join-form-wrapper {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  
+  .meet-input {
+    width: 100%;
+  }
+
+  .join-btn {
+    width: 100%;
+  }
+
+  .frequency-selector {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .freq-btn {
+    text-align: center;
+    padding: 12px;
+    font-size: 13px;
+  }
+  
+  .submit-row {
+    width: 100%;
+  }
+  
+  .submit-invite-btn {
+    width: 100%;
+  }
+}

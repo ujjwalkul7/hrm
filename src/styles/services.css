@@ -1,0 +1,267 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   PREMIUM LIGHT-MODE DESIGN SYSTEM VARIABLES
+   ────────────────────────────────────────────────────────────────────────── */
+:root {
+  --sf-bg-canvas: #f6f8fc;         
+  --sf-bg-card-start: #ffffff;     /* Card gradient start (Pure white) */
+  --sf-bg-card-end: #f1f5f9;       /* Card gradient end (Soft elite slate tint) */
+  
+  /* Brand Accents */
+  --sf-primary: #4f46e5;           
+  --sf-primary-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  --sf-accent-glow: rgba(79, 70, 229, 0.08);
+  
+  --sf-text-main: #0f172a;         
+  --sf-text-muted: #475569;        
+  --sf-border-light: rgba(226, 232, 240, 0.9);
+  --sf-border-hover: rgba(79, 70, 229, 0.35);
+  
+  --sf-transition-premium: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   LAYOUT & BACKGROUND ORCHESTRATION
+   ────────────────────────────────────────────────────────────────────────── */
+.services-section {
+  padding: 60px 24px 90px 24px;
+  background-color: var(--sf-bg-canvas);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  position: relative;
+  overflow: hidden;
+}
+
+.services-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   THE HERO PREMIUM SLATE BOX
+   ────────────────────────────────────────────────────────────────────────── */
+.services-hero-card {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  border-radius: 28px;
+  padding: 65px 40px;
+  margin-bottom: 64px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 
+    0 20px 40px -15px rgba(15, 23, 42, 0.25),
+    inset 0 1px 0px rgba(255, 255, 255, 0.08); 
+}
+
+.services-hero-card .slant {
+  position: absolute;
+  width: 320px;
+  height: 600px;
+  transform: rotate(35deg);
+  pointer-events: none;
+  opacity: 0.18; 
+  filter: blur(45px);
+}
+
+.services-hero-card .slant-one {
+  background: linear-gradient(180deg, #6366f1, transparent);
+  top: -150px;
+  right: 5%;
+}
+
+.services-hero-card .slant-two {
+  background: linear-gradient(180deg, #06b6d4, #4f46e5);
+  bottom: -220px;
+  left: -40px;
+  width: 200px;
+  height: 450px;
+  transform: rotate(-35deg);
+  opacity: 0.14;
+  filter: blur(35px);
+}
+
+.services-hero-card .hero-glow-spot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 450px;
+  height: 250px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.08) 0%, transparent 75%);
+  pointer-events: none;
+}
+
+/* HEADER TYPOGRAPHY inside Slate Box */
+.services-header {
+  text-align: center;
+  position: relative;
+  z-index: 3; 
+}
+
+.services-header .sub-heading {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: #c7d2fe; 
+  font-weight: 700;
+  display: inline-block;
+  padding: 6px 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 100px;
+  margin-bottom: 22px;
+}
+
+.services-header h2 {
+  font-size: 42px;
+  letter-spacing: -0.025em;
+  color: #ffffff; 
+  margin-bottom: 18px;
+  font-weight: 800;
+}
+
+.services-header p {
+  font-size: 16.5px;
+  color: #cbd5e1; 
+  max-width: 600px;
+  margin: 0 auto;
+  line-height: 1.65;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   GRID & SERVICE CARDS (UPDATED WITH GRADIENT BACKDROP)
+   ────────────────────────────────────────────────────────────────────────── */
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 32px;
+}
+
+.service-card {
+  /* 🌟 Added dynamic soft gradient instead of plain white */
+  background: linear-gradient(145deg, var(--sf-bg-card-start) 0%, var(--sf-bg-card-end) 100%);
+  padding: 44px 36px;
+  border-radius: 24px;
+  border: 1px solid var(--sf-border-light);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  box-shadow: 
+    0 4px 15px rgba(0, 0, 0, 0.02),
+    0 1px 3px rgba(0, 0, 0, 0.01);
+  
+  will-change: transform, box-shadow, border-color, background;
+  transition: 
+    transform 0.45s var(--sf-transition-premium), 
+    box-shadow 0.45s var(--sf-transition-premium), 
+    border-color 0.45s var(--sf-transition-premium),
+    background 0.45s var(--sf-transition-premium);
+}
+
+/* Interactive Gradient Switch & Lift on Hover */
+.service-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--sf-border-hover);
+  /* Reverse tint glow on hover for deep premium depth */
+  background: linear-gradient(145deg, var(--sf-bg-card-start) 30%, #f0f4ff 100%);
+  box-shadow: 
+    0 20px 40px -15px rgba(79, 70, 229, 0.06),
+    0 30px 60px -30px var(--sf-accent-glow);
+}
+
+/* Bottom sliding accent line */
+.service-card::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 36px;
+  right: 36px;
+  height: 3px;
+  background: var(--sf-primary-gradient);
+  border-radius: 100px 100px 0 0;
+  opacity: 0;
+  transform: scaleX(0.8);
+  transition: 
+    opacity 0.4s var(--sf-transition-premium),
+    transform 0.4s var(--sf-transition-premium);
+}
+
+.service-card:hover::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+/* Inside Card Components */
+.service-icon-box {
+  background: #ffffff; /* Contrast pure white box over the card gradient */
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+  transition: background 0.4s var(--sf-transition-premium), transform 0.4s var(--sf-transition-premium), box-shadow 0.4s var(--sf-transition-premium), border-color 0.4s var(--sf-transition-premium);
+}
+
+.service-icon {
+  font-size: 24px;
+  transition: transform 0.3s var(--sf-transition-premium);
+}
+
+.service-card:hover .service-icon-box {
+  background: var(--sf-primary-gradient);
+  border-color: transparent;
+  transform: scale(1.08) translateY(-2px);
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25);
+}
+
+.service-card:hover .service-icon {
+  transform: scale(1.1);
+}
+
+.service-card h3 {
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  color: var(--sf-text-main);
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+
+.service-card p {
+  font-size: 15px;
+  color: var(--sf-text-muted);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   RESPONSIVE DESIGN
+   ────────────────────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .services-section {
+    padding: 40px 16px 60px 16px;
+  }
+  
+  .services-hero-card {
+    padding: 45px 24px;
+    margin-bottom: 40px;
+    border-radius: 20px;
+  }
+  
+  .services-header h2 {
+    font-size: 30px;
+  }
+  
+  .services-header p {
+    font-size: 15px;
+  }
+  
+  .services-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
