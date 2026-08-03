@@ -138,6 +138,106 @@
 
 
 
+// import React, { useState, useContext } from 'react';
+// import { AuthContext } from '../context/AuthContext';
+// import { useNavigate } from 'react-router-dom';
+// import '../styles/login.css';
+
+// const Register = () => {
+//   const [name, setName] = useState('');
+//   const [email, setEmail] = useState('');
+//   const [password, setPassword] = useState('');
+//   const [loading, setLoading] = useState(false);
+
+//   const { registerUser } = useContext(AuthContext);
+//   const navigate = useNavigate();
+
+//   const handleSubmit = async (e) => {
+//     e.preventDefault();
+//     if (!name || !email || !password) {
+//       alert("Please fill all fields");
+//       return;
+//     }
+
+//     setLoading(true);
+//     const success = await registerUser(name, email, password);
+//     setLoading(false);
+
+//     if (success) {
+//       navigate('/login'); 
+//     }
+//   };
+
+//   return (
+//     <div className="login-box animate-fade-in">
+//       <h2>Create Account</h2>
+//       <p className="subtitle">Get started with your operational workspace setup</p>
+      
+//       <form onSubmit={handleSubmit}>
+//         <div className="input-group">
+//           <label>Full Name</label>
+//           <input 
+//             type="text" 
+//             placeholder="John Doe" 
+//             value={name}
+//             onChange={(e) => setName(e.target.value)}
+//             disabled={loading}
+//             required 
+//           />
+//         </div>
+
+//         <div className="input-group">
+//           <label>Email Address</label>
+//           <input 
+//             type="email" 
+//             placeholder="name@company.com" 
+//             value={email}
+//             onChange={(e) => setEmail(e.target.value)}
+//             disabled={loading}
+//             required 
+//           />
+//         </div>
+        
+//         <div className="input-group">
+//           <label>Password</label>
+//           <input 
+//             type="password" 
+//             placeholder="••••••••" 
+//             value={password}
+//             onChange={(e) => setPassword(e.target.value)}
+//             disabled={loading}
+//             required 
+//           />
+//         </div>
+        
+//         <button type="submit" className="btn-primary-auth" disabled={loading}>
+//           {loading ? "Registering System..." : "Sign Up"}
+//         </button>
+//       </form>
+      
+//       <p className="auth-footer">
+//         Already have an account? <span onClick={() => navigate('/login')}>Sign In</span>
+//       </p>
+//     </div>
+//   );
+// };
+
+// export default Register;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 import React, { useState, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
@@ -164,7 +264,8 @@ const Register = () => {
     setLoading(false);
 
     if (success) {
-      navigate('/login'); 
+      // 🎯 Direct new users to select a plan/payment upon registration
+      navigate('/pricing'); 
     }
   };
 

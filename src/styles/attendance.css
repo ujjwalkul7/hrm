@@ -1,0 +1,176 @@
+.attendance-page {
+  padding: 30px;
+  box-sizing: border-box;
+}
+
+.attendance-page h1 {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0;
+  color: #1e293b;
+}
+
+.attendance-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  margin-top: 30px;
+}
+
+.attendance-main-card {
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+.attendance-main-card .card-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.attendance-main-card .card-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.search-bar-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 8px 12px;
+  border: 1px solid #e2e8f0;
+}
+
+.search-bar-wrapper .search-icon {
+  color: #94a3b8;
+  margin-right: 8px;
+}
+
+.search-bar-wrapper input {
+  background: transparent;
+  border: none;
+  font-size: 14px;
+  width: 200px;
+}
+
+.search-bar-wrapper input:focus {
+  outline: none;
+}
+
+.members-scroll-area {
+  padding: 10px 24px;
+}
+
+.member-log-item {
+  display: grid;
+  grid-template-columns: 2fr 3fr 1fr;
+  align-items: center;
+  gap: 15px;
+  padding: 15px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.member-log-item:last-child {
+  border-bottom: none;
+}
+
+.member-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar-small {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: #6366f1;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.member-name {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.member-role {
+  display: block;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.log-times {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #f1f5f9;
+  padding: 8px 15px;
+  border-radius: 8px;
+  justify-content: center;
+}
+
+.log-time-block {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #64748b;
+}
+
+.log-time-block div {
+  line-height: 1.1;
+}
+
+.log-time-block .label {
+  display: block;
+  font-size: 10px;
+}
+
+.log-time-block .value {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.log-time-block .value.Pending {
+  color: #94a3b8;
+}
+
+.divider-icon {
+  color: #e2e8f0;
+}
+
+.status-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  text-align: center;
+  width: fit-content;
+  justify-self: end;
+}
+
+.status-badge.On-Time {
+  color: #15803d;
+  background-color: #bbf7d0;
+}
+
+.no-results {
+  font-size: 14px;
+  color: #64748b;
+  text-align: center;
+  padding: 30px;
+}

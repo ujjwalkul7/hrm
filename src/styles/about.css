@@ -1,23 +1,99 @@
-/* ==========================================================================
-   PRODUCTION LEVEL ABOUT SYSTEM - VERSION 9.2 (INTEGRATED LANDING NAVBAR)
-   ========================================================================== */
+/* 
 
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #f8fafc;
+}
+
+.about-page-wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 30px !important;
+}
+
 .about-container-v3 {
-  background-color: #f8fafc; /* Super crisp fluid slate background */
+  background-color: #f8fafc; 
   color: #0f172a;
   min-height: 100vh;
+  width: 100%;
   font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
   padding: 0 40px 80px 40px;
   box-sizing: border-box;
   overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-/* ─── DYNAMIC GEOMETRIC HERO BANNER ─── */
-.about-hero-banner {
+
+.about-screen-navbar {
+  width: 100%;
   max-width: 1140px;
-  margin: 40px auto 60px auto; /* Perfectly spaces below your main landing navbar */
+  margin: 0 auto;
+  padding: 24px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e2e8f0;
+  box-sizing: border-box;
+}
+
+.nav-brand-logo {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #0f172a;
+}
+
+.nav-brand-logo span {
+  color: #4f46e5; 
+}
+
+.nav-links-cluster {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+}
+
+.nav-item-link {
+  text-decoration: none;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #475569; 
+  transition: color 0.2s ease, transform 0.2s ease;
+  position: relative;
+}
+
+.nav-item-link:hover {
+  color: #0f172a;
+}
+
+.nav-item-link.active-nav {
+  color: #4f46e5;
+}
+
+.nav-item-link.active-nav::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: #4f46e5;
+  border-radius: 100px;
+}
+
+
+.about-hero-banner {
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto 60px auto !important; 
   background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
   border: 1px solid #cbd5e1;
   border-radius: 24px;
@@ -27,6 +103,7 @@
   overflow: hidden;
   position: relative;
   box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.15);
+  box-sizing: border-box;
 }
 
 .about-hero-left {
@@ -67,7 +144,7 @@
   max-width: 480px;
 }
 
-/* ─── HERO SLANTED PANELS ─── */
+
 .about-hero-right-slanted {
   display: flex;
   position: relative;
@@ -116,10 +193,11 @@
   transform: skewX(12deg) scale(1.05);
 }
 
-/* ─── REFINED TWO COLUMN TOPIC STYLE ─── */
+
 .about-content-section {
+  width: 100%;
   max-width: 1140px;
-  margin: 60px auto;
+  margin: 0 auto 60px auto;
 }
 
 .dual-topic-mesh-grid {
@@ -134,6 +212,8 @@
   border-radius: 20px;
   padding: 40px;
   box-sizing: border-box;
+  margin-left: -140px;
+  margin-right: 120px;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -184,10 +264,11 @@
   margin: 0;
 }
 
-/* ─── CENTERED EXECUTIVE CTO SYSTEM ─── */
+
 .leader-profile-card-centered {
+  width: 100%;
   max-width: 1140px;
-  margin: 40px auto 0 auto;
+  margin: 0 auto;
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-bottom: 6px solid #4f46e5;
@@ -342,9 +423,13 @@
   margin-bottom: 28px;
 }
 
-/* Responsive Grid Hooks */
+
 @media (max-width: 968px) {
-  .about-hero-banner { grid-template-columns: 1fr; min-height: auto; margin-top: 20px !important; }
+  .about-hero-banner { 
+    grid-template-columns: 1fr; 
+    min-height: auto; 
+    margin-top: 0px !important; 
+  }
   .about-hero-right-slanted { display: none; }
   .dual-topic-mesh-grid { grid-template-columns: 1fr; }
 }
@@ -355,76 +440,476 @@
     flex-direction: column;
     text-align: center;
     gap: 32px;
+    align-items: center;
   }
   .leader-profile-card-centered {
     padding: 36px;
   }
+} */
+
+
+
+
+
+
+/* ==========================================================================
+   PRODUCTION LEVEL ABOUT SYSTEM - VERSION 9.2 (ANIMATED & ENHANCED COLORS)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+/* ─── PAGE & CONTAINER LEVEL ALIGNMENT ─── */
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #f8fafc;
 }
 
-/* ─── PREMIUM TOP NAVBAR DESIGN ─── */
-.about-screen-navbar {
-  max-width: 1140px;
-  margin: 0 auto;
-  padding: 24px 0;
+.about-page-wrapper {
+  width: 100%;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
-  border-bottom: 1px solid #e2e8f0;
+  padding-top: 30px !important;
 }
 
-.nav-brand-logo {
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+.about-container-v3 {
+  background-color: #f8fafc;
   color: #0f172a;
-}
-
-.nav-brand-logo span {
-  color: #4f46e5; /* Distinct brand color accent */
-}
-
-.nav-links-cluster {
+  min-height: 100vh;
+  width: 100%;
+  font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  padding: 0 40px 80px 40px;
+  box-sizing: border-box;
+  overflow-x: hidden;
   display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ─── DYNAMIC GEOMETRIC HERO BANNER ─── */
+.about-hero-banner {
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto 60px auto !important;
+  background: linear-gradient(135deg, #090d16 0%, #111827 50%, #1e1b4b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 24px;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  min-height: 400px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 25px 50px -12px rgba(79, 70, 229, 0.25);
+  box-sizing: border-box;
+}
+
+.about-hero-left {
+  padding: 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  z-index: 5;
+}
+
+.about-hero-left .location-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  width: fit-content;
+  box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+}
+
+.live-pulse-dot {
+  width: 7px;
+  height: 7px;
+  background-color: #38bdf8;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #38bdf8;
+  animation: pulseGlow 2s infinite ease-in-out;
+}
+
+.about-hero-left h1 {
+  color: #ffffff;
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.1;
+  margin: 0 0 20px 0;
+  letter-spacing: -0.03em;
+}
+
+.hero-gradient-text {
+  background: linear-gradient(135deg, #38bdf8 0%, #a855f7 50%, #ec4899 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradientShimmer 4s linear infinite;
+}
+
+.about-hero-left p {
+  color: #94a3b8;
+  font-size: 18px;
+  line-height: 1.6;
+  font-weight: 500;
+  margin: 0;
+  max-width: 480px;
+}
+
+/* ─── HERO SLANTED PANELS WITH COLOR GRADIENTS ─── */
+.about-hero-right-slanted {
+  display: flex;
+  position: relative;
+  background: #0f172a;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+.slanted-panel {
+  flex: 1;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  transform: skewX(-12deg) scale(1.2);
+  border-left: 3px solid #0f172a;
+  border-right: 3px solid #0f172a;
+  transition: all 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.panel-1 { background: linear-gradient(180deg, #6366f1 0%, #312e81 100%); }
+.panel-2 { background: linear-gradient(180deg, #a855f7 0%, #581c87 100%); }
+.panel-3 { background: linear-gradient(180deg, #10b981 0%, #064e3b 100%); }
+
+.slanted-image-core {
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 220%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  transform: skewX(12deg);
+  opacity: 0.45;
+  filter: contrast(1.15) brightness(1.1);
+  mix-blend-mode: overlay;
+  transition: all 0.5s ease;
+}
+
+.slanted-panel:hover {
+  flex: 1.4;
+  box-shadow: 0 0 25px rgba(168, 85, 247, 0.4);
+}
+
+.slanted-panel:hover .slanted-image-core {
+  opacity: 0.8;
+  transform: skewX(12deg) scale(1.08);
+}
+
+/* ─── REFINED TWO COLUMN TOPIC CARDS ─── */
+.about-content-section {
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto 60px auto;
+}
+
+.dual-topic-mesh-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 32px;
 }
 
-.nav-item-link {
-  text-decoration: none;
-  font-size: 14.5px;
-  font-weight: 600;
-  color: #475569; /* Soft charcoal text */
-  transition: color 0.2s ease, transform 0.2s ease;
+.simplified-topic-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 40px;
+  box-sizing: border-box;
+  margin-left: -140px;
+  margin-right: 120px;
+  display: flex;
+  flex-direction: column;
   position: relative;
+  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+  box-shadow: 0 10px 25px -10px rgba(148, 163, 184, 0.15);
+  overflow: hidden;
 }
 
-.nav-item-link:hover {
-  color: #0f172a;
-}
+.topic-indigo-glow { border-top: 4px solid #6366f1; }
+.topic-purple-glow { border-top: 4px solid #a855f7; }
 
-/* Active Page Indicator Layer */
-.nav-item-link.active-nav {
-  color: #4f46e5;
-}
-
-.nav-item-link.active-nav::after {
+.simplified-topic-card::before {
   content: '';
   position: absolute;
-  bottom: -6px;
+  top: 0;
   left: 0;
   width: 100%;
-  height: 2px;
-  background: #4f46e5;
+  height: 100%;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.03) 0%, rgba(168, 85, 247, 0.03) 100%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.simplified-topic-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 40px -15px rgba(99, 102, 241, 0.2);
+  border-color: #c7d2fe;
+}
+
+.simplified-topic-card:hover::before {
+  opacity: 1;
+}
+
+.topic-badge-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 6px 14px;
   border-radius: 100px;
+  width: fit-content;
+  margin-bottom: 20px;
+  transition: transform 0.3s ease;
 }
 
-/* Fix Hero top margin since Navbar takes space now */
-/* 1. Page wrapper ki padding ko thoda kam karo */
-.about-page-wrapper {
-  padding-top: 30px !important; /* Pehle 120px tha, use kam kiya */
+.simplified-topic-card:hover .topic-badge-wrapper {
+  transform: scale(1.05);
 }
 
-/* 2. Hero Banner ke top margin ko zero kar do taaki navbar ke niche perfectly space ho */
-.about-hero-banner {
-  margin-top: 0px !important; /* Extra global margin-top bilkul clear */
-  margin-bottom: 60px !important; /* Neeche ka gap as it is rahega */
+.topic-badge-wrapper.accent-blue { 
+  background: rgba(99, 102, 241, 0.1); 
+  color: #4f46e5; 
+  border: 1px solid rgba(99, 102, 241, 0.3); 
+}
+
+.topic-badge-wrapper.accent-magenta { 
+  background: rgba(168, 85, 247, 0.1); 
+  color: #7c3aed; 
+  border: 1px solid rgba(168, 85, 247, 0.3); 
+}
+
+.simplified-topic-card h2 {
+  font-size: 25px; 
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: #0f1c3f;
+  margin: 0 0 14px 0;
+}
+
+.topic-paragraph {
+  font-size: 15.5px; 
+  line-height: 1.7;
+  color: #4a5578;
+  font-weight: 500;
+  margin: 0;
+}
+
+/* ─── CENTERED EXECUTIVE CTO FRAME WITH GLOW ─── */
+.leader-profile-card-centered {
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-bottom: 6px solid #6366f1;
+  border-radius: 24px;
+  padding: 56px;
+  box-sizing: border-box;
+  box-shadow: 0 20px 50px -20px rgba(15, 23, 42, 0.08);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.leader-profile-card-centered::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, #38bdf8, #6366f1, #a855f7, #10b981);
+  background-size: 200% auto;
+  animation: gradientShimmer 3s linear infinite;
+}
+
+.leader-profile-card-centered:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 30px 60px -20px rgba(99, 102, 241, 0.2);
+}
+
+.cto-layout-wrapper {
+  display: flex;
+  gap: 56px;
+  align-items: center;
+  text-align: left;
+}
+
+.cto-image-frame {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  flex-shrink: 0;
+}
+
+.cto-profile-pic.empty-frame-state {
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  border: 2px dashed #cbd5e1;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  position: relative;
+  z-index: 5;
+  color: #94a3b8;
+  transition: all 0.3s ease;
+}
+
+.cto-profile-pic.empty-frame-state .upload-spec-text {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #6366f1;
+  background: #eef2ff;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid #c7d2fe;
+}
+
+.leader-profile-card-centered:hover .cto-profile-pic.empty-frame-state {
+  border-color: #6366f1;
+  background: #f5f3ff;
+  color: #6366f1;
+  box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
+}
+
+.leader-profile-card-centered:hover .placeholder-avatar {
+  color: #6366f1;
+  transform: scale(1.15) rotate(-3deg);
+}
+
+.cto-profile-pic.filled-frame-state {
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  background-size: cover;
+  background-position: center;
+  border: 2px solid #0f172a;
+  position: relative;
+  z-index: 5;
+  filter: contrast(1.05);
+  transition: all 0.3s ease;
+}
+
+.frame-accent-line {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #38bdf8 0%, #6366f1 50%, #a855f7 100%);
+  z-index: 2;
+  opacity: 0.8;
+  animation: framePulse 3s ease-in-out infinite alternate;
+}
+
+.cto-bio-text {
+  flex: 1;
+}
+
+.cto-bio-text h3 {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #0f172a;
+  margin: 0 0 4px 0;
+}
+
+.cto-bio-text .designation {
+  font-size: 12px;
+  font-weight: 800;
+  color: #6366f1;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 24px;
+}
+
+.cto-bio-text .bio-lead {
+  font-size: 16px;
+  line-height: 1.5;
+  color: #1e293b;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.cto-bio-text .bio-body {
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: #475569;
+  font-weight: 500;
+  margin-bottom: 14px;
+}
+
+.cto-bio-text .bio-body:last-of-type {
+  margin-bottom: 28px;
+}
+
+/* ─── KEYFRAME ANIMATIONS ─── */
+@keyframes gradientShimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.5; }
+}
+
+@keyframes framePulse {
+  0% { opacity: 0.6; transform: scale(0.98); }
+  100% { opacity: 0.95; transform: scale(1.02); }
+}
+
+/* ─── RESPONSIVE BREAKPOINTS ─── */
+@media (max-width: 968px) {
+  .about-hero-banner { 
+    grid-template-columns: 1fr; 
+    min-height: auto; 
+    margin-top: 0px !important; 
+  }
+  .about-hero-right-slanted { display: none; }
+  .dual-topic-mesh-grid { grid-template-columns: 1fr; }
+  .simplified-topic-card { margin-left: 0; margin-right: 0; }
+}
+
+@media (max-width: 768px) {
+  .about-container-v3 { padding: 0 20px 40px 20px; }
+  .cto-layout-wrapper {
+    flex-direction: column;
+    text-align: center;
+    gap: 32px;
+    align-items: center;
+  }
+  .leader-profile-card-centered {
+    padding: 36px;
+  }
 }

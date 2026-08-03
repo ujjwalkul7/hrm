@@ -959,6 +959,351 @@ html, body {
 
 
 
+
+/* *,
+*::before,
+*::after {
+  box-sizing: border-box !important;
+}
+
+html, body {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #f6f7fb;
+  color: #1f2937;
+}
+
+
+.layout {
+  display: flex !important;
+  flex-direction: row !important;
+  width: 100vw !important;
+  max-width: 100% !important;
+  min-height: 100vh !important;
+}
+
+
+.sidebar {
+  width: 250px;
+  min-width: 250px;
+  flex-shrink: 0;
+  background: #ffffff;
+  border-right: 1px solid #e2e8f0;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  overflow-y: auto;
+}
+
+.sidebar a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.sidebar-brand {
+  margin-bottom: 24px;
+  padding-left: 4px;
+}
+
+.sidebar .logo-area {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sidebar .brand-icon {
+  color: #4f46e5;
+  filter: drop-shadow(0 2px 4px rgba(79, 70, 229, 0.2));
+}
+
+.sidebar .logo {
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.03em;
+}
+
+.sidebar .sub {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+.sidebar .section {
+  margin-top: 20px;
+}
+
+.sidebar .title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding-left: 4px;
+}
+
+.sidebar .item {
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 550;
+  color: #475569;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.sidebar .item:hover {
+  background: #f8fafc;
+  color: #0f172a;
+  transform: translateX(3px);
+}
+
+.sidebar .item.active,
+.sidebar .active {
+  background: #e0e7ff;
+  color: #4f46e5;
+  font-weight: 600;
+  border-color: rgba(79, 70, 229, 0.15);
+}
+
+.sidebar .row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+
+.main {
+  flex: 1 !important;
+  min-width: 0 !important;
+  padding: 32px 40px !important;
+  height: 100vh;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+.top-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  width: 100%;
+}
+
+.top-header h1 {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0;
+  color: #0f172a;
+}
+
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: white;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn:hover {
+  background: #f8fafc;
+}
+
+.btn.primary {
+  background: #4f46e5;
+  color: white;
+  border: none;
+}
+
+.btn.primary:hover {
+  background: #4338ca;
+}
+
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  width: 100%;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.stat-card p {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.stat-card h2 {
+  margin: 8px 0 4px 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.stat-card span {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+
+.mid-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  width: 100%;
+  margin-bottom: 24px;
+}
+
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0; 
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.card h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 16px 0;
+  color: #0f172a;
+}
+
+
+.task {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.task:last-child {
+  border-bottom: none;
+}
+
+.task span {
+  flex: 1;
+  font-size: 13.5px;
+  color: #334155;
+}
+
+.tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  text-transform: uppercase;
+}
+
+.tag.growth { background: #fff7ed; color: #ea580c; }
+.tag.dev { background: #e0f2fe; color: #0284c7; }
+
+
+.table-card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  width: 100%;
+}
+
+.doc-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.doc-table th {
+  text-align: left;
+  padding: 12px 16px;
+  font-size: 12px;
+  color: #64748b;
+  text-transform: uppercase;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.doc-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 13.5px;
+  color: #334155;
+}
+
+
+@media screen and (max-width: 1150px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media screen and (max-width: 850px) {
+  .mid-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .sidebar {
+    width: 70px;
+    min-width: 70px;
+    padding: 16px 8px;
+    align-items: center;
+  }
+
+  .sidebar-brand .logo,
+  .sidebar-brand .sub,
+  .sidebar .section .title,
+  .sidebar .item span {
+    display: none !important;
+  }
+
+  .sidebar .item {
+    justify-content: center !important;
+  }
+
+  .main {
+    padding: 20px 16px !important;
+  }
+} */
+
+
+
+
+
+
 /* ==========================================================================
    1. GLOBAL RESET & BASE STYLES
    ========================================================================== */
@@ -973,7 +1318,10 @@ html, body {
   max-width: 100%;
   margin: 0;
   padding: 0;
+  min-height: 100vh;
+  /* ⚡ FIX: Allow window scrolling naturally for public pages */
   overflow-x: hidden;
+  overflow-y: auto;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   background-color: #f6f7fb;
   color: #1f2937;
@@ -1099,9 +1447,8 @@ html, body {
   flex: 1 !important;
   min-width: 0 !important;
   padding: 32px 40px !important;
-  height: 100vh;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
+  min-height: 100vh; /* ⚡ FIX: height: 100vh ki jagah min-height use kiya hai */
+  box-sizing: border-box;
 }
 
 .top-header {
@@ -1199,12 +1546,12 @@ html, body {
   margin-bottom: 24px;
 }
 
-/* Standard Card Fix (Removed Black Border!) */
+/* Standard Card Fix */
 .card {
   background: white;
   padding: 20px;
   border-radius: 12px;
-  border: 1px solid #e2e8f0; /* ✅ Fixed clean border */
+  border: 1px solid #e2e8f0;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 

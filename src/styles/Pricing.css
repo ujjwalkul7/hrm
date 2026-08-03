@@ -1,0 +1,337 @@
+/* ─── PREMIUM DARK THEME STYLING ─── */
+.premium-pricing-container {
+  min-height: 100vh;
+  background-color: #0b0f19;
+  color: #f3f4f6;
+  padding: 4rem 2rem 6rem;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Ambient Ambient Glow Effects */
+.glow-sphere {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  pointer-events: none;
+  opacity: 0.15;
+}
+
+.sphere-1 {
+  width: 500px;
+  height: 500px;
+  background: #6366f1;
+  top: -100px;
+  left: -100px;
+}
+
+.sphere-2 {
+  width: 600px;
+  height: 600px;
+  background: #a855f7;
+  bottom: -150px;
+  right: -100px;
+}
+
+/* Header Section */
+.pricing-header {
+  text-align: center;
+  max-width: 750px;
+  margin: 0 auto 4rem;
+  position: relative;
+  z-index: 2;
+}
+
+.premium-tag {
+  display: inline-block;
+  background: rgba(99, 102, 241, 0.15);
+  color: #818cf8;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+}
+
+.pricing-header h2 {
+  font-size: 2.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 1rem;
+  background: linear-gradient(135deg, #ffffff 0%, #9ca3af 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.pricing-header p {
+  color: #9ca3af;
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+
+/* Toggle Switch */
+.billing-toggle-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2.5rem;
+}
+
+.toggle-label {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #6b7280;
+  transition: color 0.3s ease;
+}
+
+.toggle-label.active {
+  color: #f3f4f6;
+  font-weight: 600;
+}
+
+.discount-chip {
+  background: rgba(34, 197, 94, 0.2);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  font-size: 0.75rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  margin-left: 0.4rem;
+}
+
+.billing-switch {
+  width: 58px;
+  height: 32px;
+  background-color: #1f2937;
+  border: 1px solid #374151;
+  border-radius: 999px;
+  padding: 3px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.billing-switch.active {
+  background-color: #4f46e5;
+  border-color: #6366f1;
+}
+
+.switch-knob {
+  width: 24px;
+  height: 24px;
+  background-color: #ffffff;
+  border-radius: 50%;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.billing-switch.active .switch-knob {
+  transform: translateX(26px);
+}
+
+/* Cards Grid */
+.pricing-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 2.25rem;
+  max-width: 1250px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+/* Individual Card Styling */
+.plan-card {
+  background: rgba(17, 24, 39, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 2.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.plan-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+}
+
+.plan-card.highlighted-card {
+  background: linear-gradient(180deg, rgba(30, 27, 75, 0.7) 0%, rgba(17, 24, 39, 0.8) 100%);
+  border: 2px solid #6366f1;
+  box-shadow: 0 0 35px rgba(99, 102, 241, 0.25);
+}
+
+.featured-badge {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #6366f1, #a855f7);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.plan-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 0.5rem;
+}
+
+.plan-description {
+  color: #9ca3af;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  min-height: 2.8rem;
+}
+
+.card-price-block {
+  margin: 1.75rem 0;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.price-display {
+  display: flex;
+  align-items: baseline;
+}
+
+.currency-symbol {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #818cf8;
+}
+
+.price-number {
+  font-size: 3.25rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.price-cadence {
+  color: #6b7280;
+  font-size: 1rem;
+  margin-left: 0.4rem;
+}
+
+.annual-note {
+  font-size: 0.8rem;
+  color: #34d399;
+  margin-top: 0.4rem;
+}
+
+/* Features List */
+.features-block {
+  flex-grow: 1;
+  margin-bottom: 2rem;
+}
+
+.features-heading {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #d1d5db;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 1rem;
+}
+
+.features-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.features-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-size: 0.93rem;
+  color: #9ca3af;
+  margin-bottom: 0.85rem;
+  line-height: 1.4;
+}
+
+.check-svg {
+  width: 18px;
+  height: 18px;
+  color: #34d399;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Buttons */
+.card-cta-wrapper {
+  margin-top: auto;
+}
+
+.plan-button {
+  width: 100%;
+  padding: 0.9rem;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25 ease;
+  border: none;
+}
+
+.btn-glow {
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+}
+
+.btn-glow:hover {
+  box-shadow: 0 6px 20px rgba(79, 70, 229, 0.6);
+  transform: translateY(-2px);
+}
+
+.btn-glass {
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.btn-glass:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Footer Badges */
+.pricing-trust-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2.5rem;
+  flex-wrap: wrap;
+  margin-top: 4rem;
+  color: #6b7280;
+  font-size: 0.88rem;
+  position: relative;
+  z-index: 2;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  .pricing-header h2 {
+    font-size: 2.1rem;
+  }
+  .pricing-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}

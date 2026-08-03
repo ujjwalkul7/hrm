@@ -1704,10 +1704,6 @@
 
 
 
-/* ==========================================================================
-   HIRING PIPELINE MAIN CORE STYLING
-   ========================================================================== */
-
 .hiring-container-v3 {
   width: 100%;
   max-width: 100%;
@@ -1719,7 +1715,7 @@
   color: #0f172a;
 }
 
-/* HEADER STYLING */
+
 .top-header-pipeline {
   display: flex;
   justify-content: space-between;
@@ -1812,7 +1808,7 @@
   transform: translateY(-1px);
 }
 
-/* FILTER ROW */
+
 .workflow-filter-row {
   display: flex;
   gap: 12px;
@@ -1873,7 +1869,7 @@
   cursor: pointer;
 }
 
-/* TABLE CONTAINER */
+
 .table-card-v3 {
   background: #ffffff;
   border-radius: 14px;
@@ -1963,7 +1959,7 @@
   font-weight: 500;
 }
 
-/* STATUS PILLS */
+
 .status-pill-v3 {
   display: inline-flex;
   align-items: center;
@@ -1996,7 +1992,7 @@
 .status-pill-v3.danger { background: #fee2e2; color: #b91c1c; }
 .status-pill-v3.danger .status-dot { background: #ef4444; }
 
-/* ACTION MENU BUTTON */
+
 .menu-trigger-dots-v3 {
   background: #ffffff;
   border: 1px solid #e2e8f0;
@@ -2040,7 +2036,7 @@
 .dropdown-item-v3:hover { background: #f8fafc; }
 .dropdown-item-v3.delete-action-v3 { color: #ef4444; }
 
-/* DRAWER PANEL & OVERLAY */
+
 .profile-drawer-overlay {
   position: fixed;
   inset: 0;
@@ -2088,11 +2084,7 @@
 .section-label-v3 { font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 10px; }
 
 
-/* ==========================================================================
-   🔥 COMPACT & SLEEK OFFER DOCUMENT DISPATCHED CARD
-   ========================================================================== */
 
-/* Card text & layout compaction */
 .drawer-section-card h4,
 .drawer-section-card strong {
   font-size: 13.5px !important;
@@ -2109,7 +2101,7 @@
   margin: 4px 0 10px 0 !important;
 }
 
-/* Buttons Container alignment */
+
 .stage-action-row,
 .drawer-section-card div:has(button) {
   display: flex !important;
@@ -2118,7 +2110,7 @@
   margin-top: 10px !important;
 }
 
-/* DEMOTE / ACCEPTED BUTTON (COMPACT RED/SOFT BADGE) */
+
 .btn-demote,
 .drawer-section-card button:first-of-type {
   font-family: inherit;
@@ -2141,7 +2133,7 @@
   transform: translateY(-1px) !important;
 }
 
-/* PROMOTE / DECLINED BUTTON (COMPACT GREEN/VIBRANT BADGE) */
+
 .btn-promote,
 .drawer-section-card button:last-of-type {
   font-family: inherit;
@@ -2163,10 +2155,6 @@
   transform: translateY(-1px) !important;
 }
 
-
-/* ==========================================================================
-   DRAWER FOOTER BUTTONS
-   ========================================================================== */
 
 .drawer-footer-panel {
   padding: 14px 24px !important;
@@ -2199,7 +2187,7 @@
 }
 
 
-/* MOBILE RESPONSIVE STYLES */
+
 @media (max-width: 768px) {
   .hiring-container-v3 { padding: 16px 12px; }
   .top-header-pipeline { flex-direction: column; align-items: flex-start; }
@@ -2232,4 +2220,4 @@
     top: 12px !important;
     right: 12px !important;
   }
-}
+} 
