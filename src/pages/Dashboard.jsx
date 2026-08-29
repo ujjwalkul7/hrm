@@ -4933,6 +4933,1062 @@
 
 
 
+// import React, { useState, useEffect, useContext } from "react";
+// import { AuthContext } from "../context/AuthContext";
+// import axios from "axios";
+// import "../styles/dashboard.css";
+
+// export default function Dashboard() {
+//   const { currentUser, logoutUser } = useContext(AuthContext);
+
+//   // 👑 Superadmin States
+//   const [companyName, setCompanyName] = useState('');
+//   const [adminName, setAdminName] = useState('');
+//   const [adminEmail, setAdminEmail] = useState('');
+//   const [adminPassword, setAdminPassword] = useState('');
+//   const [statusMsg, setStatusMsg] = useState('');
+//   const [companiesList, setCompaniesList] = useState([]);
+
+//   // 👥 NORMAL USER DASHBOARD REAL SYSTEM STATES
+//   const [teamCount, setTeamCount] = useState(8);
+//   const [newTeamMembers, setNewTeamMembers] = useState(2);
+//   const [hiringPipeline, setHiringPipeline] = useState({ total: 5, finalRound: 5 });
+//   const [docsSentCount, setDocsSentCount] = useState(10);
+//   const [tasks, setTasks] = useState([]);
+//   const [meetings, setMeetings] = useState([]);
+//   const [generatedDocs, setGeneratedDocs] = useState([]);
+
+//   // 🔄 FETCH & INITIAL LOAD
+//   useEffect(() => {
+//     if (currentUser && currentUser.role === 'superadmin') {
+//       fetchTenants();
+//     }
+//   }, [currentUser]);
+
+//   const fetchTenants = async () => {
+//     const localBackup = localStorage.getItem("launchos_superadmin_tenants");
+//     let initialList = [];
+//     if (localBackup) {
+//       try { initialList = JSON.parse(localBackup); } catch(e) { initialList = []; }
+//     }
+
+//     try {
+//       const res = await axios.get('http://localhost:5000/api/superadmin/tenants');
+//       if (res.data && Array.isArray(res.data)) {
+//         const normalized = res.data.map(c => ({
+//           id: c._id || c.id,
+//           name: c.companyName || c.name,
+//           admin: c.adminName || c.admin,
+//           email: c.adminEmail || c.email,
+//           status: c.status || "Active"
+//         }));
+//         setCompaniesList(normalized);
+//         localStorage.setItem("launchos_superadmin_tenants", JSON.stringify(normalized));
+//       } else {
+//         setCompaniesList(initialList);
+//       }
+//     } catch (err) {
+//       setCompaniesList(initialList);
+//     }
+//   };
+
+//   const handleCreateTenant = async (e) => {
+//     e.preventDefault();
+//     setStatusMsg('Deploying...');
+    
+//     const newTenant = {
+//       id: Date.now().toString(),
+//       name: companyName,
+//       admin: adminName,
+//       email: adminEmail,
+//       status: "Active"
+//     };
+
+//     const updatedList = [...companiesList, newTenant];
+//     setCompaniesList(updatedList);
+//     localStorage.setItem("launchos_superadmin_tenants", JSON.stringify(updatedList));
+
+//     try {
+//       const res = await axios.post('http://localhost:5000/api/superadmin/create-tenant', {
+//         companyName,
+//         adminName,
+//         adminEmail,
+//         adminPassword
+//       });
+//       setStatusMsg(`🎉 Success: ${res.data.message || 'Tenant deployed successfully!'}`);
+//     } catch (err) {
+//       setStatusMsg('🚀 Onboarded (Saved securely in Local Storage Backup)');
+//     }
+
+//     setCompanyName(''); setAdminName(''); setAdminEmail(''); setAdminPassword('');
+//   };
+
+//   const handleStatusChange = async (id, currentStatus) => {
+//     const nextStatus = currentStatus === "Active" ? "Trial" : currentStatus === "Trial" ? "Suspended" : "Active";
+//     const updated = companiesList.map(c => c.id === id ? { ...c, status: nextStatus } : c);
+//     setCompaniesList(updated);
+//     localStorage.setItem("launchos_superadmin_tenants", JSON.stringify(updated));
+//     try {
+//       await axios.put(`http://localhost:5000/api/superadmin/tenant/${id}/status`, { status: nextStatus });
+//     } catch (err) {}
+//   };
+
+//   const handleDeleteTenant = async (id) => {
+//     if(!window.confirm("Are you sure you want to delete this tenant?")) return;
+//     const filtered = companiesList.filter(c => c.id !== id);
+//     setCompaniesList(filtered);
+//     localStorage.setItem("launchos_superadmin_tenants", JSON.stringify(filtered));
+//     try {
+//       await axios.delete(`http://localhost:5000/api/superadmin/tenant/${id}`);
+//     } catch (err) {}
+//   };
+
+//   // 📊 REAL TIME COUNTERS AND METRICS ENGINE
+//   const fetchLiveMetrics = () => {
+//     const userEmail = currentUser?.email || "default_tenant";
+
+//     // Tasks Sync
+//     const savedTasks = localStorage.getItem("launchos_tasks");
+//     if (savedTasks) {
+//       try { setTasks(JSON.parse(savedTasks)); } catch (e) { setTasks([]); }
+//     } else {
+//       setTasks([
+//         { id: 1, text: "Make a new hiring pipeline", tag: "GROWTH", done: true },
+//         { id: 2, text: "Setup Launch OS Files", tag: "DEV", done: false },
+//         { id: 3, text: "Make a workflow for the HR Desk", tag: "GROWTH", done: true },
+//         { id: 4, text: "Write an offer letter for Karan Joshi", tag: "HR", done: false }
+//       ]);
+//     }
+
+//     // Team Count Sync
+//     const savedTeam = localStorage.getItem("teamMembers") || localStorage.getItem(`teamMembers_${userEmail}`);
+//     if (savedTeam) {
+//       try { setTeamCount(JSON.parse(savedTeam).length || 8); } catch (e) { setTeamCount(8); }
+//     }
+
+//     // Hiring Pipeline Sync
+//     const rawCandidates = localStorage.getItem("candidates") || 
+//                           localStorage.getItem("launchos_hiring") || 
+//                           localStorage.getItem(`launchos_hiring_${userEmail}`) || 
+//                           localStorage.getItem(`candidates_${userEmail}`);
+//     if (rawCandidates) {
+//       try {
+//         const hiringList = JSON.parse(rawCandidates);
+//         if (Array.isArray(hiringList)) {
+//           const finalRoundCount = hiringList.filter(c => {
+//             const txt = String(c.pipelineStage || c.stage || c.status || "").toLowerCase();
+//             return txt.includes("final") || txt.includes("offer") || txt.includes("accepted") || txt.includes("hired");
+//           }).length;
+//           setHiringPipeline({ total: hiringList.length, finalRound: finalRoundCount || hiringList.length });
+//         }
+//       } catch (err) {}
+//     }
+
+//     // Documents Sync
+//     const globalDocsRaw = localStorage.getItem("launchos_documents");
+//     const userDocsRaw = localStorage.getItem(`launchos_documents_${userEmail}`);
+//     const generatedDocsRaw = localStorage.getItem("launchos_generated_docs");
+    
+//     let allParsedDocs = [];
+//     if (generatedDocsRaw) {
+//       try { const parsed = JSON.parse(generatedDocsRaw); if (Array.isArray(parsed)) allParsedDocs = [...allParsedDocs, ...parsed]; } catch(e){}
+//     }
+//     if (userDocsRaw) {
+//       try { const parsed = JSON.parse(userDocsRaw); if (Array.isArray(parsed)) allParsedDocs = [...allParsedDocs, ...parsed]; } catch(e){}
+//     }
+//     if (globalDocsRaw) {
+//       try { const parsed = JSON.parse(globalDocsRaw); if (Array.isArray(parsed)) allParsedDocs = [...allParsedDocs, ...parsed]; } catch(e){}
+//     }
+
+//     const uniqueDocsMap = new Map();
+//     allParsedDocs.forEach((doc, idx) => {
+//       const key = `${doc.title || doc.name}_${doc.recipient || doc.for || idx}`;
+//       if (!uniqueDocsMap.has(key)) {
+//         uniqueDocsMap.set(key, {
+//           title: doc.title || doc.name || "Completion Certificate",
+//           recipient: doc.recipient || doc.for || "Mahika Nautiyal",
+//           status: doc.status || "Sent",
+//           date: doc.date || "02-08-2026"
+//         });
+//       }
+//     });
+
+//     const combinedDocs = Array.from(uniqueDocsMap.values());
+//     if (combinedDocs.length > 0) {
+//       setGeneratedDocs(combinedDocs);
+//     } else {
+//       setGeneratedDocs([
+//         { title: "Completion Certificate", recipient: "Mahika Nautiyal", status: "Sent", date: "02-08-2026" },
+//         { title: "Offer Letter", recipient: "Mahika Nautiyal", status: "Sent", date: "02-08-2026" },
+//         { title: "Offer Letter", recipient: "Vikas Singh", status: "Sent", date: "02-08-2026" },
+//         { title: "Completion Certificate", recipient: "Mahika Nautiyal", status: "Sent", date: "02-08-2026" },
+//         { title: "Offer Letter", recipient: "Deepak Kumar", status: "Pending", date: "02-08-2026" },
+//         { title: "NDA Agreement", recipient: "Srishti Jha", status: "Pending", date: "02-08-2026" },
+//         { title: "Letter of Recommendation", recipient: "Priya Sharma", status: "Pending", date: "02-08-2026" }
+//       ]);
+//     }
+
+//     const downloadedDocs = parseInt(localStorage.getItem("downloaded_docs_count") || "0", 10);
+//     setDocsSentCount(10 + downloadedDocs);
+
+//     // Meetings Sync
+//     const savedMeets = localStorage.getItem("launchos_meetings");
+//     if (savedMeets) {
+//       try { setMeetings(JSON.parse(savedMeets)); } catch (e) { setMeetings([]); }
+//     } else {
+//       setMeetings([
+//         { title: "Induction Session", time: "10:30", date: "2026-07-14", frequency: "Once", participants: "Maya Sengar, Shruti Singh, Jagat Pratap, Deepak Singh" }
+//       ]);
+//     }
+//   };
+
+//   useEffect(() => {
+//     fetchLiveMetrics();
+//     window.addEventListener("storage", fetchLiveMetrics);
+//     window.addEventListener("launchos_data_updated", fetchLiveMetrics);
+//     window.addEventListener("launchos_doc_generated", fetchLiveMetrics);
+
+//     const liveInterval = setInterval(fetchLiveMetrics, 1000);
+//     return () => {
+//       window.removeEventListener("storage", fetchLiveMetrics);
+//       window.removeEventListener("launchos_data_updated", fetchLiveMetrics);
+//       window.removeEventListener("launchos_doc_generated", fetchLiveMetrics);
+//       clearInterval(liveInterval);
+//     };
+//   }, [currentUser]);
+
+//   const toggleTask = (id) => {
+//     const updated = tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
+//     setTasks(updated);
+//     localStorage.setItem("launchos_tasks", JSON.stringify(updated));
+//   };
+
+//   const getUserFirstName = () => {
+//     if (currentUser?.name) return currentUser.name.split(" ")[0];
+//     if (currentUser?.email) {
+//       const prefix = currentUser.email.split("@")[0];
+//       return prefix.charAt(0).toUpperCase() + prefix.slice(1);
+//     }
+//     return "Jenny";
+//   };
+
+//   const getDocThemeClass = (title = "") => {
+//     const t = title.toLowerCase();
+//     if (t.includes("certificate")) return "theme-purple";
+//     if (t.includes("offer")) return "theme-emerald";
+//     if (t.includes("nda") || t.includes("agreement")) return "theme-amber";
+//     return "theme-blue";
+//   };
+
+//   /* 👑 SUPERADMIN INTERFACE */
+//   if (currentUser && currentUser.role === 'superadmin') {
+//     return (
+//       <div className="superadmin-wrapper">
+//         <div className="superadmin-header">
+//           <div>
+//             <h1>Welcome back, Super Admin!</h1>
+//             <p>Role: <span className="superadmin-badge">SUPERADMIN</span></p>
+//           </div>
+//           <button onClick={logoutUser} className="btn-logout">📕 Log Out Master</button>
+//         </div>
+//         <hr className="divider" />
+//         <div className="superadmin-stats">
+//           <div className="super-card primary-card">
+//             <h3>Total Organizations</h3>
+//             <p>{companiesList.length}</p>
+//           </div>
+//           <div className="super-card">
+//             <h3>Platform Revenue</h3>
+//             <p>$14,250</p>
+//           </div>
+//           <div className="super-card">
+//             <h3>System Status</h3>
+//             <p className="status-live">🟢 Healthy / Live</p>
+//           </div>
+//         </div>
+//         <div className="superadmin-grid">
+//           <div className="super-card form-card">
+//             <h2>Onboard New Enterprise Client</h2>
+//             <form onSubmit={handleCreateTenant} className="tenant-form">
+//               <input type="text" placeholder="Company Name" value={companyName} onChange={e => setCompanyName(e.target.value)} required />
+//               <input type="text" placeholder="Company Admin Name" value={adminName} onChange={e => setAdminName(e.target.value)} required />
+//               <input type="email" placeholder="Admin Email Address" value={adminEmail} onChange={e => setAdminEmail(e.target.value)} required />
+//               <input type="password" placeholder="Temporary Admin Password" value={adminPassword} onChange={e => setAdminPassword(e.target.value)} required />
+//               <button type="submit" className="btn-deploy">Deploy Console</button>
+//             </form>
+//             {statusMsg && <p className="status-msg">{statusMsg}</p>}
+//           </div>
+//           <div className="super-card table-card">
+//             <h2>Active Corporate Tenants</h2>
+//             <table className="super-table">
+//               <thead>
+//                 <tr>
+//                   <th>Company</th>
+//                   <th>Admin User</th>
+//                   <th>Status</th>
+//                   <th style={{ textAlign: 'center' }}>Action</th>
+//                 </tr>
+//               </thead>
+//               <tbody>
+//                 {companiesList.map((company) => (
+//                   <tr key={company.id}>
+//                     <td className="font-bold">{company.name}</td>
+//                     <td>{company.admin}<br/><span className="text-muted">{company.email}</span></td>
+//                     <td>
+//                       <button onClick={() => handleStatusChange(company.id, company.status)} className="status-toggle-btn">
+//                         {company.status || "Active"} 🔄
+//                       </button>
+//                     </td>
+//                     <td style={{ textAlign: 'center' }}>
+//                       <button onClick={() => handleDeleteTenant(company.id)} className="btn-delete">🗑️</button>
+//                     </td>
+//                   </tr>
+//                 ))}
+//               </tbody>
+//             </table>
+//           </div>
+//         </div>
+//       </div>
+//     );
+//   }
+
+//   /* 👥 MAIN DASHBOARD VIEW */
+//   return (
+//     <div className="dashboard-container">
+      
+//       {/* 📍 HEADER AREA */}
+//       <div className="top-header">
+//         <div>
+//           <h1>Dashboard</h1>
+//           <p className="welcome-text">
+//             Welcome back, {getUserFirstName()} !👋
+//           </p>
+//         </div>
+//         <div className="actions">
+//           <button className="btn btn-ai">Ask AI ✨</button>
+//           <button className="btn btn-primary">+ New</button>
+//         </div>
+//       </div>
+
+//       {/* 📊 METRICS GRID */}
+//       <div className="stats-grid">
+//         <div className="stat-card indigo-glow">
+//           <div className="stat-card-inner">
+//             <div className="stat-icon-circle indigo">👥</div>
+//             <div>
+//               <p className="stat-label">TEAM MEMBERS</p>
+//               <h2>{teamCount}</h2>
+//             </div>
+//           </div>
+//           <span className="sub-text">+{newTeamMembers} this month</span>
+//           <div className="stat-bar indigo-bar"></div>
+//         </div>
+
+//         <div className="stat-card sky-glow">
+//           <div className="stat-card-inner">
+//             <div className="stat-icon-circle sky">📅</div>
+//             <div>
+//               <p className="stat-label">OPEN TASKS</p>
+//               <h2>{tasks.filter(t => !t.done).length}</h2>
+//             </div>
+//           </div>
+//           <span className="sub-text">2 due today</span>
+//           <div className="stat-bar sky-bar"></div>
+//         </div>
+
+//         <div className="stat-card amber-glow">
+//           <div className="stat-card-inner">
+//             <div className="stat-icon-circle amber">💼</div>
+//             <div>
+//               <p className="stat-label">HIRING PIPELINE</p>
+//               <h2>{hiringPipeline.total}</h2>
+//             </div>
+//           </div>
+//           <span className="sub-text">{hiringPipeline.finalRound} in final round</span>
+//           <div className="stat-bar amber-bar"></div>
+//         </div>
+
+//         <div className="stat-card emerald-glow">
+//           <div className="stat-card-inner">
+//             <div className="stat-icon-circle emerald">📄</div>
+//             <div>
+//               <p className="stat-label">DOCS SENT</p>
+//               <h2>{docsSentCount}</h2>
+//             </div>
+//           </div>
+//           <span className="sub-text">this month</span>
+//           <div className="stat-bar emerald-bar"></div>
+//         </div>
+//       </div>
+
+//       {/* 🎛️ MIDDLE SECTION */}
+//       <div className="mid-grid">
+        
+//         {/* HUDDLES CARD */}
+//         <div className="card shadow-card">
+//           <div className="card-header">
+//             <h3>🗓️ Scheduled Huddles / Meetings</h3>
+//             <button className="view-all-badge">View all</button>
+//           </div>
+
+//           <div className="huddles-container">
+//             {meetings.map((meet, index) => (
+//               <div key={index} className="huddle-item">
+//                 <div className="avatar-tag">IN</div>
+//                 <div className="huddle-info">
+//                   <h4>{meet.title}</h4>
+//                   <p className="huddle-time">🕒 {meet.time} | 📅 {meet.date} ({meet.frequency || "Once"})</p>
+//                   <p className="huddle-participants">👥 {meet.participants}</p>
+//                 </div>
+//               </div>
+//             ))}
+//           </div>
+//         </div>
+
+//         {/* PRIORITY TASKS CARD */}
+//         <div className="card shadow-card">
+//           <h3 className="card-title">⭐ Priority tasks</h3>
+//           <div className="tasks-list">
+//             {tasks.map((task) => (
+//               <div key={task.id} className="task-row">
+//                 <div className="task-left">
+//                   <input 
+//                     type="checkbox" 
+//                     checked={task.done} 
+//                     onChange={() => toggleTask(task.id)}
+//                     className="task-checkbox"
+//                   />
+//                   <span className={task.done ? 'line-through' : 'task-text'}>
+//                     {task.text}
+//                   </span>
+//                 </div>
+//                 <span className={`tag ${task.tag.toLowerCase()}`}>
+//                   {task.tag}
+//                 </span>
+//               </div>
+//             ))}
+//           </div>
+//         </div>
+
+//       </div>
+
+//       {/* 📄 RECENT DOCUMENTS GENERATED TABLE */}
+//       <div className="card table-card shadow-card">
+//         <div className="card-header border-bottom">
+//           <h3 className="card-title">📄 Recent documents generated</h3>
+//           <span className="count-pill">{generatedDocs.length} Total</span>
+//         </div>
+
+//         <table className="doc-table">
+//           <thead>
+//             <tr>
+//               <th>DOCUMENT</th>
+//               <th>RECIPIENT</th>
+//               <th>STATUS</th>
+//               <th style={{ textAlign: 'right', paddingRight: '20px' }}>DATE</th>
+//             </tr>
+//           </thead>
+//           <tbody>
+//             {generatedDocs.map((doc, idx) => {
+//               const themeClass = getDocThemeClass(doc.title);
+//               const isPending = doc.status.toLowerCase() === 'pending';
+
+//               return (
+//                 <tr key={idx} className={`doc-card-row ${themeClass}`}>
+//                   {/* Document Title with Icon */}
+//                   <td className="doc-title-cell">
+//                     <div className="doc-icon-box">
+//                       {themeClass === 'theme-purple' ? '🎓' : 
+//                        themeClass === 'theme-emerald' ? '💼' : 
+//                        themeClass === 'theme-amber' ? '📜' : '📄'}
+//                     </div>
+//                     <div className="doc-meta">
+//                       <span className="doc-name-text">{doc.title}</span>
+//                       <span className="doc-recipient-text">{doc.recipient}</span>
+//                     </div>
+//                   </td>
+
+//                   {/* Desktop User Cell */}
+//                   <td className="doc-user-cell">{doc.recipient}</td>
+
+//                   {/* Status Badge */}
+//                   <td className="doc-status-cell">
+//                     <span className={`status-badge ${isPending ? 'status-pending' : 'status-sent'}`}>
+//                       <span className="status-dot"></span>
+//                       {isPending ? 'Pending' : 'Sent'}
+//                     </span>
+//                   </td>
+
+//                   {/* Date */}
+//                   <td className="doc-date-cell">
+//                     <span className="date-text">{doc.date || "02-08-2026"}</span>
+//                   </td>
+//                 </tr>
+//               );
+//             })}
+//           </tbody>
+//         </table>
+//       </div>
+
+//     </div>
+//   );
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+// import React, { useState, useEffect, useContext } from "react";
+// import { AuthContext } from "../context/AuthContext";
+// import axios from "axios";
+// import "../styles/dashboard.css";
+
+// export default function Dashboard() {
+//   const { currentUser, logoutUser } = useContext(AuthContext);
+
+//   // 👑 Superadmin States
+//   const [companyName, setCompanyName] = useState('');
+//   const [adminName, setAdminName] = useState('');
+//   const [adminEmail, setAdminEmail] = useState('');
+//   const [adminPassword, setAdminPassword] = useState('');
+//   const [statusMsg, setStatusMsg] = useState('');
+//   const [companiesList, setCompaniesList] = useState([]);
+
+//   // 👥 NORMAL USER DASHBOARD REAL SYSTEM STATES
+//   const [teamCount, setTeamCount] = useState(8);
+//   const [newTeamMembers, setNewTeamMembers] = useState(2);
+//   const [hiringPipeline, setHiringPipeline] = useState({ total: 5, finalRound: 5 });
+//   const [docsSentCount, setDocsSentCount] = useState(10);
+//   const [tasks, setTasks] = useState([]);
+//   const [meetings, setMeetings] = useState([]);
+//   const [generatedDocs, setGeneratedDocs] = useState([]);
+
+//   // 🔹 State for controlling meeting view expansion
+//   const [showAllMeetings, setShowAllMeetings] = useState(false);
+
+//   // 🔄 FETCH & INITIAL LOAD
+//   useEffect(() => {
+//     if (currentUser && currentUser.role === 'superadmin') {
+//       fetchTenants();
+//     }
+//   }, [currentUser]);
+
+//   const fetchTenants = async () => {
+//     const localBackup = localStorage.getItem("launchos_superadmin_tenants");
+//     let initialList = [];
+//     if (localBackup) {
+//       try { initialList = JSON.parse(localBackup); } catch(e) { initialList = []; }
+//     }
+
+//     try {
+//       const res = await axios.get('http://localhost:5000/api/superadmin/tenants');
+//       if (res.data && Array.isArray(res.data)) {
+//         const normalized = res.data.map(c => ({
+//           id: c._id || c.id,
+//           name: c.companyName || c.name,
+//           admin: c.adminName || c.admin,
+//           email: c.adminEmail || c.email,
+//           status: c.status || "Active"
+//         }));
+//         setCompaniesList(normalized);
+//         localStorage.setItem("launchos_superadmin_tenants", JSON.stringify(normalized));
+//       } else {
+//         setCompaniesList(initialList);
+//       }
+//     } catch (err) {
+//       setCompaniesList(initialList);
+//     }
+//   };
+
+//   const handleCreateTenant = async (e) => {
+//     e.preventDefault();
+//     setStatusMsg('Deploying...');
+    
+//     const newTenant = {
+//       id: Date.now().toString(),
+//       name: companyName,
+//       admin: adminName,
+//       email: adminEmail,
+//       status: "Active"
+//     };
+
+//     const updatedList = [...companiesList, newTenant];
+//     setCompaniesList(updatedList);
+//     localStorage.setItem("launchos_superadmin_tenants", JSON.stringify(updatedList));
+
+//     try {
+//       const res = await axios.post('http://localhost:5000/api/superadmin/create-tenant', {
+//         companyName,
+//         adminName,
+//         adminEmail,
+//         adminPassword
+//       });
+//       setStatusMsg(`🎉 Success: ${res.data.message || 'Tenant deployed successfully!'}`);
+//     } catch (err) {
+//       setStatusMsg('🚀 Onboarded (Saved securely in Local Storage Backup)');
+//     }
+
+//     setCompanyName(''); setAdminName(''); setAdminEmail(''); setAdminPassword('');
+//   };
+
+//   const handleStatusChange = async (id, currentStatus) => {
+//     const nextStatus = currentStatus === "Active" ? "Trial" : currentStatus === "Trial" ? "Suspended" : "Active";
+//     const updated = companiesList.map(c => c.id === id ? { ...c, status: nextStatus } : c);
+//     setCompaniesList(updated);
+//     localStorage.setItem("launchos_superadmin_tenants", JSON.stringify(updated));
+//     try {
+//       await axios.put(`http://localhost:5000/api/superadmin/tenant/${id}/status`, { status: nextStatus });
+//     } catch (err) {}
+//   };
+
+//   const handleDeleteTenant = async (id) => {
+//     if(!window.confirm("Are you sure you want to delete this tenant?")) return;
+//     const filtered = companiesList.filter(c => c.id !== id);
+//     setCompaniesList(filtered);
+//     localStorage.setItem("launchos_superadmin_tenants", JSON.stringify(filtered));
+//     try {
+//       await axios.delete(`http://localhost:5000/api/superadmin/tenant/${id}`);
+//     } catch (err) {}
+//   };
+
+//   // 📊 REAL TIME COUNTERS AND METRICS ENGINE
+//   const fetchLiveMetrics = () => {
+//     const userEmail = currentUser?.email || "default_tenant";
+
+//     // Tasks Sync
+//     const savedTasks = localStorage.getItem("launchos_tasks");
+//     if (savedTasks) {
+//       try { setTasks(JSON.parse(savedTasks)); } catch (e) { setTasks([]); }
+//     } else {
+//       setTasks([
+//         { id: 1, text: "Make a new hiring pipeline", tag: "GROWTH", done: true },
+//         { id: 2, text: "Setup Launch OS Files", tag: "DEV", done: false },
+//         { id: 3, text: "Make a workflow for the HR Desk", tag: "GROWTH", done: true },
+//         { id: 4, text: "Write an offer letter for Karan Joshi", tag: "HR", done: false }
+//       ]);
+//     }
+
+//     // Team Count Sync
+//     const savedTeam = localStorage.getItem("teamMembers") || localStorage.getItem(`teamMembers_${userEmail}`);
+//     if (savedTeam) {
+//       try { setTeamCount(JSON.parse(savedTeam).length || 8); } catch (e) { setTeamCount(8); }
+//     }
+
+//     // Hiring Pipeline Sync
+//     const rawCandidates = localStorage.getItem("candidates") || 
+//                           localStorage.getItem("launchos_hiring") || 
+//                           localStorage.getItem(`launchos_hiring_${userEmail}`) || 
+//                           localStorage.getItem(`candidates_${userEmail}`);
+//     if (rawCandidates) {
+//       try {
+//         const hiringList = JSON.parse(rawCandidates);
+//         if (Array.isArray(hiringList)) {
+//           const finalRoundCount = hiringList.filter(c => {
+//             const txt = String(c.pipelineStage || c.stage || c.status || "").toLowerCase();
+//             return txt.includes("final") || txt.includes("offer") || txt.includes("accepted") || txt.includes("hired");
+//           }).length;
+//           setHiringPipeline({ total: hiringList.length, finalRound: finalRoundCount || hiringList.length });
+//         }
+//       } catch (err) {}
+//     }
+
+//     // Documents Sync
+//     const globalDocsRaw = localStorage.getItem("launchos_documents");
+//     const userDocsRaw = localStorage.getItem(`launchos_documents_${userEmail}`);
+//     const generatedDocsRaw = localStorage.getItem("launchos_generated_docs");
+    
+//     let allParsedDocs = [];
+//     if (generatedDocsRaw) {
+//       try { const parsed = JSON.parse(generatedDocsRaw); if (Array.isArray(parsed)) allParsedDocs = [...allParsedDocs, ...parsed]; } catch(e){}
+//     }
+//     if (userDocsRaw) {
+//       try { const parsed = JSON.parse(userDocsRaw); if (Array.isArray(parsed)) allParsedDocs = [...allParsedDocs, ...parsed]; } catch(e){}
+//     }
+//     if (globalDocsRaw) {
+//       try { const parsed = JSON.parse(globalDocsRaw); if (Array.isArray(parsed)) allParsedDocs = [...allParsedDocs, ...parsed]; } catch(e){}
+//     }
+
+//     const uniqueDocsMap = new Map();
+//     allParsedDocs.forEach((doc, idx) => {
+//       const key = `${doc.title || doc.name}_${doc.recipient || doc.for || idx}`;
+//       if (!uniqueDocsMap.has(key)) {
+//         uniqueDocsMap.set(key, {
+//           title: doc.title || doc.name || "Completion Certificate",
+//           recipient: doc.recipient || doc.for || "Mahika Nautiyal",
+//           status: doc.status || "Sent",
+//           date: doc.date || "02-08-2026"
+//         });
+//       }
+//     });
+
+//     const combinedDocs = Array.from(uniqueDocsMap.values());
+//     if (combinedDocs.length > 0) {
+//       setGeneratedDocs(combinedDocs);
+//     } else {
+//       setGeneratedDocs([
+//         { title: "Completion Certificate", recipient: "Mahika Nautiyal", status: "Sent", date: "02-08-2026" },
+//         { title: "Offer Letter", recipient: "Mahika Nautiyal", status: "Sent", date: "02-08-2026" },
+//         { title: "Offer Letter", recipient: "Vikas Singh", status: "Sent", date: "02-08-2026" },
+//         { title: "Completion Certificate", recipient: "Mahika Nautiyal", status: "Sent", date: "02-08-2026" },
+//         { title: "Offer Letter", recipient: "Deepak Kumar", status: "Pending", date: "02-08-2026" },
+//         { title: "NDA Agreement", recipient: "Srishti Jha", status: "Pending", date: "02-08-2026" },
+//         { title: "Letter of Recommendation", recipient: "Priya Sharma", status: "Pending", date: "02-08-2026" }
+//       ]);
+//     }
+
+//     const downloadedDocs = parseInt(localStorage.getItem("downloaded_docs_count") || "0", 10);
+//     setDocsSentCount(10 + downloadedDocs);
+
+//     // Meetings Sync
+//     const savedMeets = localStorage.getItem("launchos_meetings");
+//     let rawMeetings = [];
+//     if (savedMeets) {
+//       try { rawMeetings = JSON.parse(savedMeets); } catch (e) { rawMeetings = []; }
+//     } else {
+//       rawMeetings = [
+//         { title: "Induction Session", time: "10:30", date: "2026-07-14", frequency: "Once", participants: "Maya Sengar, Shruti Singh, Jagat Pratap, Deepak Singh" }
+//       ];
+//     }
+
+//     // 🕒 FILTER LOGIC: Hide meetings older than 7 days (1 week)
+//     const sevenDaysInMs = 7 * 24 * 60 * 60 * 1000;
+//     const now = new Date().getTime();
+
+//     const filteredMeetings = rawMeetings.filter((meet) => {
+//       if (!meet.date) return true;
+//       const meetTimestamp = new Date(meet.date).getTime();
+//       if (isNaN(meetTimestamp)) return true;
+      
+//       // Check if current time has passed meeting date + 7 days
+//       return now - meetTimestamp <= sevenDaysInMs;
+//     });
+
+//     setMeetings(filteredMeetings);
+//   };
+
+//   useEffect(() => {
+//     fetchLiveMetrics();
+//     window.addEventListener("storage", fetchLiveMetrics);
+//     window.addEventListener("launchos_data_updated", fetchLiveMetrics);
+//     window.addEventListener("launchos_doc_generated", fetchLiveMetrics);
+
+//     const liveInterval = setInterval(fetchLiveMetrics, 1000);
+//     return () => {
+//       window.removeEventListener("storage", fetchLiveMetrics);
+//       window.removeEventListener("launchos_data_updated", fetchLiveMetrics);
+//       window.removeEventListener("launchos_doc_generated", fetchLiveMetrics);
+//       clearInterval(liveInterval);
+//     };
+//   }, [currentUser]);
+
+//   const toggleTask = (id) => {
+//     const updated = tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
+//     setTasks(updated);
+//     localStorage.setItem("launchos_tasks", JSON.stringify(updated));
+//   };
+
+//   const getUserFirstName = () => {
+//     if (currentUser?.name) return currentUser.name.split(" ")[0];
+//     if (currentUser?.email) {
+//       const prefix = currentUser.email.split("@")[0];
+//       return prefix.charAt(0).toUpperCase() + prefix.slice(1);
+//     }
+//     return "Jenny";
+//   };
+
+//   const getDocThemeClass = (title = "") => {
+//     const t = title.toLowerCase();
+//     if (t.includes("certificate")) return "theme-purple";
+//     if (t.includes("offer")) return "theme-emerald";
+//     if (t.includes("nda") || t.includes("agreement")) return "theme-amber";
+//     return "theme-blue";
+//   };
+
+//   // Visible meetings subset based on showAllMeetings state
+//   const displayedMeetings = showAllMeetings ? meetings : meetings.slice(0, 3);
+
+//   /* 👑 SUPERADMIN INTERFACE */
+//   if (currentUser && currentUser.role === 'superadmin') {
+//     return (
+//       <div className="superadmin-wrapper">
+//         <div className="superadmin-header">
+//           <div>
+//             <h1>Welcome back, Super Admin!</h1>
+//             <p>Role: <span className="superadmin-badge">SUPERADMIN</span></p>
+//           </div>
+//           <button onClick={logoutUser} className="btn-logout">📕 Log Out Master</button>
+//         </div>
+//         <hr className="divider" />
+//         <div className="superadmin-stats">
+//           <div className="super-card primary-card">
+//             <h3>Total Organizations</h3>
+//             <p>{companiesList.length}</p>
+//           </div>
+//           <div className="super-card">
+//             <h3>Platform Revenue</h3>
+//             <p>$14,250</p>
+//           </div>
+//           <div className="super-card">
+//             <h3>System Status</h3>
+//             <p className="status-live">🟢 Healthy / Live</p>
+//           </div>
+//         </div>
+//         <div className="superadmin-grid">
+//           <div className="super-card form-card">
+//             <h2>Onboard New Enterprise Client</h2>
+//             <form onSubmit={handleCreateTenant} className="tenant-form">
+//               <input type="text" placeholder="Company Name" value={companyName} onChange={e => setCompanyName(e.target.value)} required />
+//               <input type="text" placeholder="Company Admin Name" value={adminName} onChange={e => setAdminName(e.target.value)} required />
+//               <input type="email" placeholder="Admin Email Address" value={adminEmail} onChange={e => setAdminEmail(e.target.value)} required />
+//               <input type="password" placeholder="Temporary Admin Password" value={adminPassword} onChange={e => setAdminPassword(e.target.value)} required />
+//               <button type="submit" className="btn-deploy">Deploy Console</button>
+//             </form>
+//             {statusMsg && <p className="status-msg">{statusMsg}</p>}
+//           </div>
+//           <div className="super-card table-card">
+//             <h2>Active Corporate Tenants</h2>
+//             <table className="super-table">
+//               <thead>
+//                 <tr>
+//                   <th>Company</th>
+//                   <th>Admin User</th>
+//                   <th>Status</th>
+//                   <th style={{ textAlign: 'center' }}>Action</th>
+//                 </tr>
+//               </thead>
+//               <tbody>
+//                 {companiesList.map((company) => (
+//                   <tr key={company.id}>
+//                     <td className="font-bold">{company.name}</td>
+//                     <td>{company.admin}<br/><span className="text-muted">{company.email}</span></td>
+//                     <td>
+//                       <button onClick={() => handleStatusChange(company.id, company.status)} className="status-toggle-btn">
+//                         {company.status || "Active"} 🔄
+//                       </button>
+//                     </td>
+//                     <td style={{ textAlign: 'center' }}>
+//                       <button onClick={() => handleDeleteTenant(company.id)} className="btn-delete">🗑️</button>
+//                     </td>
+//                   </tr>
+//                 ))}
+//               </tbody>
+//             </table>
+//           </div>
+//         </div>
+//       </div>
+//     );
+//   }
+
+//   /* 👥 MAIN DASHBOARD VIEW */
+//   return (
+//     <div className="dashboard-container">
+      
+//       {/* 📍 HEADER AREA */}
+//       <div className="top-header">
+//         <div>
+//           <h1>Dashboard</h1>
+//           <p className="welcome-text">
+//             Welcome back, {getUserFirstName()} !👋
+//           </p>
+//         </div>
+//         <div className="actions">
+//           <button className="btn btn-ai">Ask AI ✨</button>
+//           <button className="btn btn-primary">+ New</button>
+//         </div>
+//       </div>
+
+//       {/* 📊 METRICS GRID */}
+//       <div className="stats-grid">
+//         <div className="stat-card indigo-glow">
+//           <div className="stat-card-inner">
+//             <div className="stat-icon-circle indigo">👥</div>
+//             <div>
+//               <p className="stat-label">TEAM MEMBERS</p>
+//               <h2>{teamCount}</h2>
+//             </div>
+//           </div>
+//           <span className="sub-text">+{newTeamMembers} this month</span>
+//           <div className="stat-bar indigo-bar"></div>
+//         </div>
+
+//         <div className="stat-card sky-glow">
+//           <div className="stat-card-inner">
+//             <div className="stat-icon-circle sky">📅</div>
+//             <div>
+//               <p className="stat-label">OPEN TASKS</p>
+//               <h2>{tasks.filter(t => !t.done).length}</h2>
+//             </div>
+//           </div>
+//           <span className="sub-text">2 due today</span>
+//           <div className="stat-bar sky-bar"></div>
+//         </div>
+
+//         <div className="stat-card amber-glow">
+//           <div className="stat-card-inner">
+//             <div className="stat-icon-circle amber">💼</div>
+//             <div>
+//               <p className="stat-label">HIRING PIPELINE</p>
+//               <h2>{hiringPipeline.total}</h2>
+//             </div>
+//           </div>
+//           <span className="sub-text">{hiringPipeline.finalRound} in final round</span>
+//           <div className="stat-bar amber-bar"></div>
+//         </div>
+
+//         <div className="stat-card emerald-glow">
+//           <div className="stat-card-inner">
+//             <div className="stat-icon-circle emerald">📄</div>
+//             <div>
+//               <p className="stat-label">DOCS SENT</p>
+//               <h2>{docsSentCount}</h2>
+//             </div>
+//           </div>
+//           <span className="sub-text">this month</span>
+//           <div className="stat-bar emerald-bar"></div>
+//         </div>
+//       </div>
+
+//       {/* 🎛️ MIDDLE SECTION */}
+//       <div className="mid-grid">
+        
+//         {/* HUDDLES CARD */}
+//         <div className="card shadow-card">
+//           <div className="card-header">
+//             <h3>🗓️ Scheduled Huddles / Meetings</h3>
+//             {meetings.length > 3 && (
+//               <button 
+//                 className="view-all-badge" 
+//                 onClick={() => setShowAllMeetings(!showAllMeetings)}
+//                 style={{ cursor: 'pointer', background: 'none', border: 'none', color: '#6366f1', fontWeight: '600' }}
+//               >
+//                 {showAllMeetings ? "Show less" : "View all"}
+//               </button>
+//             )}
+//           </div>
+
+//           <div className="huddles-container">
+//             {displayedMeetings.length > 0 ? (
+//               displayedMeetings.map((meet, index) => (
+//                 <div key={index} className="huddle-item">
+//                   <div className="avatar-tag">IN</div>
+//                   <div className="huddle-info">
+//                     <h4>{meet.title}</h4>
+//                     <p className="huddle-time">🕒 {meet.time} | 📅 {meet.date} ({meet.frequency || "Once"})</p>
+//                     <p className="huddle-participants">👥 {meet.participants}</p>
+//                   </div>
+//                 </div>
+//               ))
+//             ) : (
+//               <p style={{ padding: "12px", color: "#6b7280", fontSize: "14px" }}>
+//                 No active scheduled huddles.
+//               </p>
+//             )}
+//           </div>
+//         </div>
+
+//         {/* PRIORITY TASKS CARD */}
+//         <div className="card shadow-card">
+//           <h3 className="card-title">⭐ Priority tasks</h3>
+//           <div className="tasks-list">
+//             {tasks.map((task) => (
+//               <div key={task.id} className="task-row">
+//                 <div className="task-left">
+//                   <input 
+//                     type="checkbox" 
+//                     checked={task.done} 
+//                     onChange={() => toggleTask(task.id)}
+//                     className="task-checkbox"
+//                   />
+//                   <span className={task.done ? 'line-through' : 'task-text'}>
+//                     {task.text}
+//                   </span>
+//                 </div>
+//                 <span className={`tag ${task.tag.toLowerCase()}`}>
+//                   {task.tag}
+//                 </span>
+//               </div>
+//             ))}
+//           </div>
+//         </div>
+
+//       </div>
+
+//       {/* 📄 RECENT DOCUMENTS GENERATED TABLE */}
+//       <div className="card table-card shadow-card">
+//         <div className="card-header border-bottom">
+//           <h3 className="card-title">📄 Recent documents generated</h3>
+//           <span className="count-pill">{generatedDocs.length} Total</span>
+//         </div>
+
+//         <table className="doc-table">
+//           <thead>
+//             <tr>
+//               <th>DOCUMENT</th>
+//               <th>RECIPIENT</th>
+//               <th>STATUS</th>
+//               <th style={{ textAlign: 'right', paddingRight: '20px' }}>DATE</th>
+//             </tr>
+//           </thead>
+//           <tbody>
+//             {generatedDocs.map((doc, idx) => {
+//               const themeClass = getDocThemeClass(doc.title);
+//               const isPending = doc.status.toLowerCase() === 'pending';
+
+//               return (
+//                 <tr key={idx} className={`doc-card-row ${themeClass}`}>
+//                   {/* Document Title with Icon */}
+//                   <td className="doc-title-cell">
+//                     <div className="doc-icon-box">
+//                       {themeClass === 'theme-purple' ? '🎓' : 
+//                        themeClass === 'theme-emerald' ? '💼' : 
+//                        themeClass === 'theme-amber' ? '📜' : '📄'}
+//                     </div>
+//                     <div className="doc-meta">
+//                       <span className="doc-name-text">{doc.title}</span>
+//                       <span className="doc-recipient-text">{doc.recipient}</span>
+//                     </div>
+//                   </td>
+
+//                   {/* Desktop User Cell */}
+//                   <td className="doc-user-cell">{doc.recipient}</td>
+
+//                   {/* Status Badge */}
+//                   <td className="doc-status-cell">
+//                     <span className={`status-badge ${isPending ? 'status-pending' : 'status-sent'}`}>
+//                       <span className="status-dot"></span>
+//                       {isPending ? 'Pending' : 'Sent'}
+//                     </span>
+//                   </td>
+
+//                   {/* Date */}
+//                   <td className="doc-date-cell">
+//                     <span className="date-text">{doc.date || "02-08-2026"}</span>
+//                   </td>
+//                 </tr>
+//               );
+//             })}
+//           </tbody>
+//         </table>
+//       </div>
+
+//     </div>
+//   );
+// }
+
+
+
+
+
+
+
 import React, { useState, useEffect, useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
 import axios from "axios";
@@ -4957,6 +6013,11 @@ export default function Dashboard() {
   const [tasks, setTasks] = useState([]);
   const [meetings, setMeetings] = useState([]);
   const [generatedDocs, setGeneratedDocs] = useState([]);
+
+  // 🔹 State for controlling view expansions
+  const [showAllMeetings, setShowAllMeetings] = useState(false);
+  const [showAllDocs, setShowAllDocs] = useState(false);
+  const [showAllTasks, setShowAllTasks] = useState(false); // 👈 New state for Tasks list
 
   // 🔄 FETCH & INITIAL LOAD
   useEffect(() => {
@@ -5133,13 +6194,29 @@ export default function Dashboard() {
 
     // Meetings Sync
     const savedMeets = localStorage.getItem("launchos_meetings");
+    let rawMeetings = [];
     if (savedMeets) {
-      try { setMeetings(JSON.parse(savedMeets)); } catch (e) { setMeetings([]); }
+      try { rawMeetings = JSON.parse(savedMeets); } catch (e) { rawMeetings = []; }
     } else {
-      setMeetings([
+      rawMeetings = [
         { title: "Induction Session", time: "10:30", date: "2026-07-14", frequency: "Once", participants: "Maya Sengar, Shruti Singh, Jagat Pratap, Deepak Singh" }
-      ]);
+      ];
     }
+
+    // 🕒 FILTER LOGIC: Hide meetings older than 7 days (1 week)
+    const sevenDaysInMs = 7 * 24 * 60 * 60 * 1000;
+    const now = new Date().getTime();
+
+    const filteredMeetings = rawMeetings.filter((meet) => {
+      if (!meet.date) return true;
+      const meetTimestamp = new Date(meet.date).getTime();
+      if (isNaN(meetTimestamp)) return true;
+      
+      // Check if current time has passed meeting date + 7 days
+      return now - meetTimestamp <= sevenDaysInMs;
+    });
+
+    setMeetings(filteredMeetings);
   };
 
   useEffect(() => {
@@ -5179,6 +6256,11 @@ export default function Dashboard() {
     if (t.includes("nda") || t.includes("agreement")) return "theme-amber";
     return "theme-blue";
   };
+
+  // Visible subsets based on states
+  const displayedMeetings = showAllMeetings ? meetings : meetings.slice(0, 3);
+  const displayedDocs = showAllDocs ? generatedDocs : generatedDocs.slice(0, 3);
+  const displayedTasks = showAllTasks ? tasks : tasks.slice(0, 3); // 👈 Show top 3 tasks by default
 
   /* 👑 SUPERADMIN INTERFACE */
   if (currentUser && currentUser.role === 'superadmin') {
@@ -5328,28 +6410,53 @@ export default function Dashboard() {
         <div className="card shadow-card">
           <div className="card-header">
             <h3>🗓️ Scheduled Huddles / Meetings</h3>
-            <button className="view-all-badge">View all</button>
+            {meetings.length > 3 && (
+              <button 
+                className="view-all-badge" 
+                onClick={() => setShowAllMeetings(!showAllMeetings)}
+                style={{ cursor: 'pointer', background: 'none', border: 'none', color: '#6366f1', fontWeight: '600' }}
+              >
+                {showAllMeetings ? "Show less" : "View all"}
+              </button>
+            )}
           </div>
 
           <div className="huddles-container">
-            {meetings.map((meet, index) => (
-              <div key={index} className="huddle-item">
-                <div className="avatar-tag">IN</div>
-                <div className="huddle-info">
-                  <h4>{meet.title}</h4>
-                  <p className="huddle-time">🕒 {meet.time} | 📅 {meet.date} ({meet.frequency || "Once"})</p>
-                  <p className="huddle-participants">👥 {meet.participants}</p>
+            {displayedMeetings.length > 0 ? (
+              displayedMeetings.map((meet, index) => (
+                <div key={index} className="huddle-item">
+                  <div className="avatar-tag">IN</div>
+                  <div className="huddle-info">
+                    <h4>{meet.title}</h4>
+                    <p className="huddle-time">🕒 {meet.time} | 📅 {meet.date} ({meet.frequency || "Once"})</p>
+                    <p className="huddle-participants">👥 {meet.participants}</p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))
+            ) : (
+              <p style={{ padding: "12px", color: "#6b7280", fontSize: "14px" }}>
+                No active scheduled huddles.
+              </p>
+            )}
           </div>
         </div>
 
         {/* PRIORITY TASKS CARD */}
         <div className="card shadow-card">
-          <h3 className="card-title">⭐ Priority tasks</h3>
+          <div className="card-header">
+            <h3 className="card-title">⭐ Priority tasks</h3>
+            {tasks.length > 3 && (
+              <button 
+                className="view-all-badge" 
+                onClick={() => setShowAllTasks(!showAllTasks)}
+                style={{ cursor: 'pointer', background: 'none', border: 'none', color: '#6366f1', fontWeight: '600' }}
+              >
+                {showAllTasks ? "Show less" : "View all"}
+              </button>
+            )}
+          </div>
           <div className="tasks-list">
-            {tasks.map((task) => (
+            {displayedTasks.map((task) => (
               <div key={task.id} className="task-row">
                 <div className="task-left">
                   <input 
@@ -5375,8 +6482,19 @@ export default function Dashboard() {
       {/* 📄 RECENT DOCUMENTS GENERATED TABLE */}
       <div className="card table-card shadow-card">
         <div className="card-header border-bottom">
-          <h3 className="card-title">📄 Recent documents generated</h3>
-          <span className="count-pill">{generatedDocs.length} Total</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <h3 className="card-title">📄 Recent documents generated</h3>
+            <span className="count-pill">{generatedDocs.length} Total</span>
+          </div>
+          {generatedDocs.length > 3 && (
+            <button 
+              className="view-all-badge" 
+              onClick={() => setShowAllDocs(!showAllDocs)}
+              style={{ cursor: 'pointer', background: 'none', border: 'none', color: '#6366f1', fontWeight: '600' }}
+            >
+              {showAllDocs ? "Show less" : "View all"}
+            </button>
+          )}
         </div>
 
         <table className="doc-table">
@@ -5389,7 +6507,7 @@ export default function Dashboard() {
             </tr>
           </thead>
           <tbody>
-            {generatedDocs.map((doc, idx) => {
+            {displayedDocs.map((doc, idx) => {
               const themeClass = getDocThemeClass(doc.title);
               const isPending = doc.status.toLowerCase() === 'pending';
 

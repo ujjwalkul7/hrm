@@ -1559,16 +1559,398 @@
 
 
 
+// import React, { useState, useContext, useEffect } from "react";
+// import "../styles/team.css";
+// import { TeamContext } from "../context/TeamContext";
+// import { Mail, Phone, Calendar, Edit2, Trash2, Plus, Users, X } from "lucide-react";
+
+// const Team = () => {
+//   const { members = [], setMembers } = useContext(TeamContext);
+//   const [showModal, setShowModal] = useState(false);
+//   const [selectedMember, setSelectedMember] = useState(null);
+//   const [isEditing, setIsEditing] = useState(false);
+
+//   const [form, setForm] = useState({
+//     name: "",
+//     role: "",
+//     email: "",
+//     phone: "",
+//     status: "Active",
+//     joinedDate: "",
+//   });
+
+//   // 📡 PRO-FIX 1: Safe Initialization & Guarded Sync
+//   useEffect(() => {
+//     // Agar array empty nahi hai tabhi save karo, par empty array ko tabhi bypass karo jab localStorage me pehle se data ho
+//     if (members && members.length > 0) {
+//       localStorage.setItem("teamMembers", JSON.stringify(members));
+//     }
+//   }, [members]);
+
+//   // Listen to external storage events
+//   useEffect(() => {
+//     const handleStorageChange = (e) => {
+//       if (e.key === "teamMembers" && e.newValue) {
+//         try {
+//           setMembers(JSON.parse(e.newValue));
+//         } catch (err) {
+//           console.error("Error parsing localStorage teamMembers:", err);
+//         }
+//       }
+//     };
+//     window.addEventListener("storage", handleStorageChange);
+//     return () => window.removeEventListener("storage", handleStorageChange);
+//   }, [setMembers]);
+
+//   const AVATAR_THEMES = [
+//     { bg: "#1e40af", text: "#ffffff", border: "#1d4ed8" }, 
+//     { bg: "#b45309", text: "#ffffff", border: "#d97706" }, 
+//     { bg: "#065f46", text: "#ffffff", border: "#047857" }, 
+//     { bg: "#be123c", text: "#ffffff", border: "#e11d48" }, 
+//     { bg: "#c2410c", text: "#ffffff", border: "#ea580c" }, 
+//     { bg: "#5b21b6", text: "#ffffff", border: "#6d28d9" }, 
+//   ];
+
+//   const getAvatarStyle = (id) => {
+//     if (!id) return AVATAR_THEMES[0];
+//     const hash = typeof id === "string" ? id.charCodeAt(0) : Number(id);
+//     const index = Math.abs(hash || 0) % AVATAR_THEMES.length;
+//     return AVATAR_THEMES[index] || AVATAR_THEMES[0];
+//   };
+
+//   const handleChange = (e) => {
+//     setForm({ ...form, [e.target.name]: e.target.value });
+//   };
+
+//   // 🎯 PRO-FIX 2: Fail-Safe Edit/Save Logic with Direct Target References
+
+// // 🎯 STRICT TYPE-SAFE SAVE/EDIT OPERATION
+//   const handleSaveMember = () => {
+//     if (!form.name || !form.email) return;
+
+//     // 🔥 Ab hum direct form ke andar ki saved ID se check karenge, selectedMember ke jhanjhat se mukti!
+//     if (isEditing && form.id) {
+//       const targetId = form.id;
+      
+//       const updatedMembers = members.map((m) =>
+//         String(m.id) === String(targetId) ? { ...form, id: targetId } : m
+//       );
+      
+//       setMembers(updatedMembers);
+//       localStorage.setItem("teamMembers", JSON.stringify(updatedMembers));
+//       setSelectedMember({ ...form, id: targetId });
+//     } else {
+//       // Naya member fresh ID ke sath create karo
+//       const newMember = {
+//         ...form,
+//         id: Date.now(), 
+//       };
+//       const updatedMembers = [...members, newMember];
+//       setMembers(updatedMembers);
+//       localStorage.setItem("teamMembers", JSON.stringify(updatedMembers));
+//     }
+//     closeModalHandler();
+//   };
+
+//   // const handleSaveMember = () => {
+//   //   if (!form.name || !form.email) return;
+
+//   //   if (isEditing && selectedMember) {
+//   //     const targetId = selectedMember.id;
+      
+//   //     // Strict ID overwrite matching
+//   //     const updatedMembers = members.map((m) =>
+//   //       m.id === targetId ? { ...m, ...form, id: targetId } : m
+//   //     );
+      
+//   //     setMembers(updatedMembers);
+//   //     localStorage.setItem("teamMembers", JSON.stringify(updatedMembers));
+      
+//   //     // Drawer profile update reflecting new form values
+//   //     setSelectedMember({ ...form, id: targetId });
+//   //   } else {
+//   //     const newMember = {
+//   //       id: Date.now(), 
+//   //       ...form,
+//   //     };
+//   //     const updatedMembers = [...members, newMember];
+//   //     setMembers(updatedMembers);
+//   //     localStorage.setItem("teamMembers", JSON.stringify(updatedMembers));
+//   //   }
+//   //   closeModalHandler();
+//   // };
+
+//   // const handleEditClick = () => {
+//   //   if (!selectedMember) return;
+//   //   setIsEditing(true);
+//   //   setForm({
+//   //     name: selectedMember.name || "",
+//   //     role: selectedMember.role || "",
+//   //     email: selectedMember.email || "",
+//   //     phone: selectedMember.phone || "",
+//   //     status: selectedMember.status || "Active",
+//   //     joinedDate: selectedMember.joinedDate || "",
+//   //   });
+//   //   setShowModal(true);
+//   // };
+
+//   const handleEditClick = () => {
+//     if (!selectedMember) return;
+//     setIsEditing(true);
+//     setForm({
+//       id: selectedMember.id, // 🔥 YEH LINE SABSE CRITICAL HAI - ID ko form ke andar explicitly ghusao!
+//       name: selectedMember.name || "",
+//       role: selectedMember.role || "",
+//       email: selectedMember.email || "",
+//       phone: selectedMember.phone || "",
+//       status: selectedMember.status || "Active",
+//       joinedDate: selectedMember.joinedDate || "",
+//     });
+//     setShowModal(true);
+//   };
+
+//   const handleDeleteClick = (id) => {
+//     if (!id) return;
+//     const confirmDelete = window.confirm("Are you sure you want to remove this member?");
+//     if (confirmDelete) {
+//       const filteredMembers = members.filter((m) => m.id !== id);
+//       setMembers(filteredMembers);
+//       localStorage.setItem("teamMembers", JSON.stringify(filteredMembers));
+//       setSelectedMember(null);
+//     }
+//   };
+
+//   const closeModalHandler = () => {
+//     setShowModal(false);
+//     setIsEditing(false);
+//     setForm({ name: "", role: "", email: "", phone: "", status: "Active", joinedDate: "" });
+//   };
+
+//   const getInitials = (member) => {
+//     if (!member || !member.name) return "??";
+//     return member.name.trim().split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2);
+//   };
+
+//   const getStatusClass = (status) => {
+//     if (!status) return "active";
+//     return status.toLowerCase().replace(" ", "-");
+//   };
+
+//   const drawerAvatarStyle = selectedMember ? getAvatarStyle(selectedMember.id) : AVATAR_THEMES[0];
+
+//   return (
+//     <div className="team-container-v3">
+//       {/* HEADER SECTION */}
+//       <div className="top-header-team">
+//         <div className="header-title-block">
+//           <div className="icon-badge-core">
+//             <Users size={22} />
+//           </div>
+//           <div>
+//             <h1>Teams & Roles</h1>
+//             <p className="sub-text-telemetry">Manage workspace access, operational roles, and sync status</p>
+//           </div>
+//         </div>
+//         <button className="btn-primary-action" onClick={() => { setIsEditing(false); setShowModal(true); }}>
+//           <Plus size={16} /> Add Member
+//         </button>
+//       </div>
+
+//       {/* CORE CARDS GRID */}
+//       <div className="team-grid-layout">
+//         {members && members.length > 0 ? (
+//           members.map((member) => {
+//             if (!member) return null;
+//             const avatarStyle = getAvatarStyle(member.id);
+//             const isFocused = selectedMember && selectedMember.id === member.id;
+            
+//             return (
+//               <div
+//                 key={member.id}
+//                 className={`team-card-v3 ${isFocused ? "row-focused-active" : ""}`}
+//                 onClick={() => setSelectedMember(member)}
+//               >
+//                 <div 
+//                   className="avatar-initials-circle"
+//                   style={{ 
+//                     backgroundColor: avatarStyle.bg, 
+//                     color: avatarStyle.text,
+//                     border: `2px solid ${avatarStyle.border}` 
+//                   }}
+//                 >
+//                   {getInitials(member)}
+//                 </div>
+//                 <h3>{member.name || "Unnamed Member"}</h3>
+//                 <p className="role-text-label">{member.role || "No Role Assigned"}</p>
+//                 <span className={`status-pill-v3 ${getStatusClass(member.status)}`}>
+//                   <span className="status-dot"></span>
+//                   {member.status || "Active"}
+//                 </span>
+//               </div>
+//             );
+//           })
+//         ) : (
+//           <div className="no-records-fallback" style={{ gridColumn: "1 / -1", textAlign: "center", padding: "40px", color: "#64748b" }}>
+//             <p>No team members deployed. Click 'Add Member' to spin up access records.</p>
+//           </div>
+//         )}
+//       </div>
+
+//       {/* PREMIUM SLIDING SIDE DRAWER */}
+//       {selectedMember && (
+//         <>
+//           <div className="profile-drawer-overlay" onClick={() => setSelectedMember(null)} />
+//           <div className="profile-drawer-panel">
+//             <div className="drawer-header-panel">
+//               <div className="drawer-user-meta">
+//                 <div 
+//                   className="drawer-avatar-large"
+//                   style={{
+//                     backgroundColor: drawerAvatarStyle.bg,
+//                     color: drawerAvatarStyle.text,
+//                     border: `2px solid ${drawerAvatarStyle.border}`
+//                   }}
+//                 >
+//                   {getInitials(selectedMember)}
+//                 </div>
+//                 <div>
+//                   <h2>{selectedMember.name || "Unnamed Member"}</h2>
+//                   <p className="drawer-subtitle">{selectedMember.role || "No Role Assigned"}</p>
+//                 </div>
+//               </div>
+//               <button className="close-btn-premium" onClick={() => setSelectedMember(null)}>
+//                 <X size={16} />
+//               </button>
+//             </div>
+
+//             <div className="drawer-body-content">
+//               <div className="drawer-section-card">
+//                 <span className="section-label-v3">Contact & Meta Vectors</span>
+//                 <div className="telemetry-data-list">
+//                   <div className="meta-info-item-v3 email-accent">
+//                     <Mail size={16} />
+//                     <div>
+//                       <label>Email Address</label>
+//                       <span>{selectedMember.email || "Not Provided"}</span>
+//                     </div>
+//                   </div>
+//                   <div className="meta-info-item-v3 phone-accent">
+//                     <Phone size={16} />
+//                     <div>
+//                       <label>Contact Line</label>
+//                       <span>{selectedMember.phone || "Not Provided"}</span>
+//                     </div>
+//                   </div>
+//                   <div className="meta-info-item-v3 calendar-accent">
+//                     <Calendar size={16} />
+//                     <div>
+//                       <label>Joined Date</label>
+//                       <span>{selectedMember.joinedDate || "N/A"}</span>
+//                     </div>
+//                   </div>
+//                 </div>
+//               </div>
+
+//               <div className="drawer-section-card">
+//                 <span className="section-label-v3">Operational Status</span>
+//                 <span className={`status-pill-v3 large-pill ${getStatusClass(selectedMember.status)}`}>
+//                   <span className="status-dot"></span>
+//                   {selectedMember.status || "Active"}
+//                 </span>
+//               </div>
+//             </div>
+
+//             <div className="drawer-footer-panel">
+//               <div className="control-action-dual-row">
+//                 <button className="btn-secondary-v3 delete-action" onClick={() => handleDeleteClick(selectedMember.id)}>
+//                   <Trash2 size={14} /> Delete Member
+//                 </button>
+//                 <button className="btn-primary-v3 edit-action-highlight" onClick={handleEditClick}>
+//                   <Edit2 size={14} /> Edit Details
+//                 </button>
+//               </div>
+//             </div>
+//           </div>
+//         </>
+//       )}
+
+//       {/* DIALOG MODAL LAYOUT */}
+//       {showModal && (
+//         <div className="modal-overlay-v3">
+//           <div className="modal-content-card-v3">
+//             <div className="modal-header-v3">
+//               <h3>{isEditing ? "Edit Member Details" : "Add New Member"}</h3>
+//             </div>
+//             <div className="modal-form-body-v3">
+//               <div className="input-field-group-v3">
+//                 <label>Full Name</label>
+//                 <input type="text" name="name" placeholder="e.g. Adit Sharma" value={form.name} onChange={handleChange} />
+//               </div>
+//               <div className="input-field-group-v3">
+//                 <label>Role</label>
+//                 <input type="text" name="role" placeholder="e.g. AI Engineer" value={form.role} onChange={handleChange} />
+//               </div>
+//               <div className="input-field-group-v3">
+//                 <label>Email Address</label>
+//                 <input type="email" name="email" placeholder="name@company.com" value={form.email} onChange={handleChange} />
+//               </div>
+//               <div className="input-field-group-v3">
+//                 <label>Phone Number</label>
+//                 <input type="text" name="phone" placeholder="+91 XXXXX XXXXX" value={form.phone} onChange={handleChange} />
+//               </div>
+//               <div className="input-field-group-v3">
+//                 <label>Joined Date</label>
+//                 <input type="date" name="joinedDate" value={form.joinedDate} onChange={handleChange} />
+//               </div>
+//               <div className="input-field-group-v3">
+//                 <label>Status Matrix</label>
+//                 <select name="status" value={form.status} onChange={handleChange}>
+//                   <option value="Active">Active</option>
+//                   <option value="Remote">Remote</option>
+//                   <option value="On Leave">On Leave</option>
+//                   <option value="In Office">In Office</option>
+//                 </select>
+//               </div>
+//             </div>
+//             <div className="modal-footer-v3">
+//               <button className="btn-secondary-v3-modal" onClick={closeModalHandler}>Cancel</button>
+//               <button className="btn-primary-v3-modal" onClick={handleSaveMember}>
+//                 {isEditing ? "Save Changes" : "Create Member"}
+//               </button>
+//             </div>
+//           </div>
+//         </div>
+//       )}
+//     </div>
+//   );
+// };
+
+// export default Team;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 import React, { useState, useContext, useEffect } from "react";
 import "../styles/team.css";
 import { TeamContext } from "../context/TeamContext";
-import { Mail, Phone, Calendar, Edit2, Trash2, Plus, Users, X } from "lucide-react";
+import { Mail, Phone, Calendar, Edit2, Trash2, Plus, Users, X, Copy, Check, ShieldCheck } from "lucide-react";
 
 const Team = () => {
   const { members = [], setMembers } = useContext(TeamContext);
   const [showModal, setShowModal] = useState(false);
   const [selectedMember, setSelectedMember] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
+  const [copiedField, setCopiedField] = useState(null);
 
   const [form, setForm] = useState({
     name: "",
@@ -1579,15 +1961,12 @@ const Team = () => {
     joinedDate: "",
   });
 
-  // 📡 PRO-FIX 1: Safe Initialization & Guarded Sync
   useEffect(() => {
-    // Agar array empty nahi hai tabhi save karo, par empty array ko tabhi bypass karo jab localStorage me pehle se data ho
     if (members && members.length > 0) {
       localStorage.setItem("teamMembers", JSON.stringify(members));
     }
   }, [members]);
 
-  // Listen to external storage events
   useEffect(() => {
     const handleStorageChange = (e) => {
       if (e.key === "teamMembers" && e.newValue) {
@@ -1603,12 +1982,12 @@ const Team = () => {
   }, [setMembers]);
 
   const AVATAR_THEMES = [
-    { bg: "#1e40af", text: "#ffffff", border: "#1d4ed8" }, 
-    { bg: "#b45309", text: "#ffffff", border: "#d97706" }, 
-    { bg: "#065f46", text: "#ffffff", border: "#047857" }, 
-    { bg: "#be123c", text: "#ffffff", border: "#e11d48" }, 
-    { bg: "#c2410c", text: "#ffffff", border: "#ea580c" }, 
-    { bg: "#5b21b6", text: "#ffffff", border: "#6d28d9" }, 
+    { bg: "linear-gradient(135deg, #ff7e5f, #f97316)", text: "#ffffff" },
+    { bg: "linear-gradient(135deg, #a855f7, #6366f1)", text: "#ffffff" },
+    { bg: "linear-gradient(135deg, #3b82f6, #1d4ed8)", text: "#ffffff" },
+    { bg: "linear-gradient(135deg, #f59e0b, #d97706)", text: "#ffffff" },
+    { bg: "linear-gradient(135deg, #10b981, #047857)", text: "#ffffff" },
+    { bg: "linear-gradient(135deg, #ec4899, #be123c)", text: "#ffffff" },
   ];
 
   const getAvatarStyle = (id) => {
@@ -1622,28 +2001,28 @@ const Team = () => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  // 🎯 PRO-FIX 2: Fail-Safe Edit/Save Logic with Direct Target References
+  const handleCopy = (text, fieldName) => {
+    if (!text) return;
+    navigator.clipboard.writeText(text);
+    setCopiedField(fieldName);
+    setTimeout(() => setCopiedField(null), 2000);
+  };
 
-// 🎯 STRICT TYPE-SAFE SAVE/EDIT OPERATION
   const handleSaveMember = () => {
     if (!form.name || !form.email) return;
 
-    // 🔥 Ab hum direct form ke andar ki saved ID se check karenge, selectedMember ke jhanjhat se mukti!
     if (isEditing && form.id) {
       const targetId = form.id;
-      
       const updatedMembers = members.map((m) =>
         String(m.id) === String(targetId) ? { ...form, id: targetId } : m
       );
-      
       setMembers(updatedMembers);
       localStorage.setItem("teamMembers", JSON.stringify(updatedMembers));
       setSelectedMember({ ...form, id: targetId });
     } else {
-      // Naya member fresh ID ke sath create karo
       const newMember = {
         ...form,
-        id: Date.now(), 
+        id: Date.now(),
       };
       const updatedMembers = [...members, newMember];
       setMembers(updatedMembers);
@@ -1652,53 +2031,11 @@ const Team = () => {
     closeModalHandler();
   };
 
-  // const handleSaveMember = () => {
-  //   if (!form.name || !form.email) return;
-
-  //   if (isEditing && selectedMember) {
-  //     const targetId = selectedMember.id;
-      
-  //     // Strict ID overwrite matching
-  //     const updatedMembers = members.map((m) =>
-  //       m.id === targetId ? { ...m, ...form, id: targetId } : m
-  //     );
-      
-  //     setMembers(updatedMembers);
-  //     localStorage.setItem("teamMembers", JSON.stringify(updatedMembers));
-      
-  //     // Drawer profile update reflecting new form values
-  //     setSelectedMember({ ...form, id: targetId });
-  //   } else {
-  //     const newMember = {
-  //       id: Date.now(), 
-  //       ...form,
-  //     };
-  //     const updatedMembers = [...members, newMember];
-  //     setMembers(updatedMembers);
-  //     localStorage.setItem("teamMembers", JSON.stringify(updatedMembers));
-  //   }
-  //   closeModalHandler();
-  // };
-
-  // const handleEditClick = () => {
-  //   if (!selectedMember) return;
-  //   setIsEditing(true);
-  //   setForm({
-  //     name: selectedMember.name || "",
-  //     role: selectedMember.role || "",
-  //     email: selectedMember.email || "",
-  //     phone: selectedMember.phone || "",
-  //     status: selectedMember.status || "Active",
-  //     joinedDate: selectedMember.joinedDate || "",
-  //   });
-  //   setShowModal(true);
-  // };
-
   const handleEditClick = () => {
     if (!selectedMember) return;
     setIsEditing(true);
     setForm({
-      id: selectedMember.id, // 🔥 YEH LINE SABSE CRITICAL HAI - ID ko form ke andar explicitly ghusao!
+      id: selectedMember.id,
       name: selectedMember.name || "",
       role: selectedMember.role || "",
       email: selectedMember.email || "",
@@ -1733,13 +2070,13 @@ const Team = () => {
 
   const getStatusClass = (status) => {
     if (!status) return "active";
-    return status.toLowerCase().replace(" ", "-");
+    return status.toLowerCase().replace(/\s+/g, "-");
   };
 
   const drawerAvatarStyle = selectedMember ? getAvatarStyle(selectedMember.id) : AVATAR_THEMES[0];
 
   return (
-    <div className="team-container-v3">
+    <div className={`team-container-v3 ${selectedMember ? "drawer-active-blur" : ""}`}>
       {/* HEADER SECTION */}
       <div className="top-header-team">
         <div className="header-title-block">
@@ -1763,19 +2100,18 @@ const Team = () => {
             if (!member) return null;
             const avatarStyle = getAvatarStyle(member.id);
             const isFocused = selectedMember && selectedMember.id === member.id;
-            
+
             return (
               <div
                 key={member.id}
                 className={`team-card-v3 ${isFocused ? "row-focused-active" : ""}`}
                 onClick={() => setSelectedMember(member)}
               >
-                <div 
+                <div
                   className="avatar-initials-circle"
-                  style={{ 
-                    backgroundColor: avatarStyle.bg, 
+                  style={{
+                    background: avatarStyle.bg,
                     color: avatarStyle.text,
-                    border: `2px solid ${avatarStyle.border}` 
                   }}
                 >
                   {getInitials(member)}
@@ -1796,19 +2132,19 @@ const Team = () => {
         )}
       </div>
 
-      {/* PREMIUM SLIDING SIDE DRAWER */}
+      {/* SIDE DRAWER */}
       {selectedMember && (
         <>
           <div className="profile-drawer-overlay" onClick={() => setSelectedMember(null)} />
           <div className="profile-drawer-panel">
+            {/* Header */}
             <div className="drawer-header-panel">
               <div className="drawer-user-meta">
-                <div 
+                <div
                   className="drawer-avatar-large"
                   style={{
-                    backgroundColor: drawerAvatarStyle.bg,
+                    background: drawerAvatarStyle.bg,
                     color: drawerAvatarStyle.text,
-                    border: `2px solid ${drawerAvatarStyle.border}`
                   }}
                 >
                   {getInitials(selectedMember)}
@@ -1823,58 +2159,94 @@ const Team = () => {
               </button>
             </div>
 
+            {/* Body */}
             <div className="drawer-body-content">
+              {/* CONTACT & META */}
               <div className="drawer-section-card">
-                <span className="section-label-v3">Contact & Meta Vectors</span>
+                <span className="section-label-v3">CONTACT & META</span>
                 <div className="telemetry-data-list">
+                  {/* Email */}
                   <div className="meta-info-item-v3 email-accent">
-                    <Mail size={16} />
-                    <div>
+                    <div className="meta-icon-wrapper purple-bg">
+                      <Mail size={16} />
+                    </div>
+                    <div className="meta-info-text">
                       <label>Email Address</label>
                       <span>{selectedMember.email || "Not Provided"}</span>
                     </div>
+                    <button className="copy-btn" onClick={() => handleCopy(selectedMember.email, "email")}>
+                      {copiedField === "email" ? <Check size={14} color="#16a34a" /> : <Copy size={14} />}
+                    </button>
                   </div>
+
+                  {/* Contact Line */}
                   <div className="meta-info-item-v3 phone-accent">
-                    <Phone size={16} />
-                    <div>
+                    <div className="meta-icon-wrapper blue-bg">
+                      <Phone size={16} />
+                    </div>
+                    <div className="meta-info-text">
                       <label>Contact Line</label>
                       <span>{selectedMember.phone || "Not Provided"}</span>
                     </div>
+                    <button className="copy-btn" onClick={() => handleCopy(selectedMember.phone, "phone")}>
+                      {copiedField === "phone" ? <Check size={14} color="#16a34a" /> : <Copy size={14} />}
+                    </button>
                   </div>
+
+                  {/* Joined Date */}
                   <div className="meta-info-item-v3 calendar-accent">
-                    <Calendar size={16} />
-                    <div>
+                    <div className="meta-icon-wrapper orange-bg">
+                      <Calendar size={16} />
+                    </div>
+                    <div className="meta-info-text">
                       <label>Joined Date</label>
                       <span>{selectedMember.joinedDate || "N/A"}</span>
                     </div>
+                    <button className="copy-btn" onClick={() => handleCopy(selectedMember.joinedDate, "joinedDate")}>
+                      {copiedField === "joinedDate" ? <Check size={14} color="#16a34a" /> : <Copy size={14} />}
+                    </button>
                   </div>
                 </div>
               </div>
 
+              {/* OPERATIONAL STATUS */}
               <div className="drawer-section-card">
-                <span className="section-label-v3">Operational Status</span>
-                <span className={`status-pill-v3 large-pill ${getStatusClass(selectedMember.status)}`}>
-                  <span className="status-dot"></span>
-                  {selectedMember.status || "Active"}
-                </span>
+                <span className="section-label-v3">OPERATIONAL STATUS</span>
+                <div className="status-row-wrapper">
+                  <span className={`status-pill-v3 large-pill ${getStatusClass(selectedMember.status)}`}>
+                    <span className="status-dot"></span>
+                    {selectedMember.status || "Active"}
+                  </span>
+                  <span className="status-subtext">Currently active</span>
+                </div>
+              </div>
+
+              {/* QUICK ACTIONS */}
+              <div className="drawer-section-card no-border">
+                <span className="section-label-v3">QUICK ACTIONS</span>
+                <div className="control-action-dual-row">
+                  <button className="btn-secondary-v3 delete-action" onClick={() => handleDeleteClick(selectedMember.id)}>
+                    <Trash2 size={14} /> Delete Member
+                  </button>
+                  <button className="btn-primary-v3 edit-action-highlight" onClick={handleEditClick}>
+                    <Edit2 size={14} /> Edit Details
+                  </button>
+                </div>
               </div>
             </div>
 
+            {/* Bottom Meta Bar */}
             <div className="drawer-footer-panel">
-              <div className="control-action-dual-row">
-                <button className="btn-secondary-v3 delete-action" onClick={() => handleDeleteClick(selectedMember.id)}>
-                  <Trash2 size={14} /> Delete Member
-                </button>
-                <button className="btn-primary-v3 edit-action-highlight" onClick={handleEditClick}>
-                  <Edit2 size={14} /> Edit Details
-                </button>
+              <div className="member-id-text">
+                <ShieldCheck size={14} /> Member ID: MS-1004
               </div>
+              <div className="last-updated-text">Last updated: 2h ago</div>
             </div>
           </div>
         </>
       )}
 
-      {/* DIALOG MODAL LAYOUT */}
+      {/* MODAL */}
       {showModal && (
         <div className="modal-overlay-v3">
           <div className="modal-content-card-v3">

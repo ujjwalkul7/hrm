@@ -1319,12 +1319,16 @@ html, body {
   margin: 0;
   padding: 0;
   min-height: 100vh;
-  /* ⚡ FIX: Allow window scrolling naturally for public pages */
   overflow-x: hidden;
   overflow-y: auto;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   background-color: #f6f7fb;
   color: #1f2937;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
 }
 
 /* ==========================================================================
@@ -1333,9 +1337,10 @@ html, body {
 .layout {
   display: flex !important;
   flex-direction: row !important;
-  width: 100vw !important;
+  width: 100% !important; /* Fixed: 100vw replaced with 100% to stop overflow */
   max-width: 100% !important;
   min-height: 100vh !important;
+  overflow-x: hidden;
 }
 
 /* ==========================================================================
@@ -1354,6 +1359,7 @@ html, body {
   position: sticky;
   top: 0;
   overflow-y: auto;
+  z-index: 100;
 }
 
 .sidebar a {
@@ -1445,10 +1451,12 @@ html, body {
    ========================================================================== */
 .main {
   flex: 1 !important;
-  min-width: 0 !important;
-  padding: 32px 40px !important;
-  min-height: 100vh; /* ⚡ FIX: height: 100vh ki jagah min-height use kiya hai */
+  min-width: 0 !important; /* Crucial for preventing overflow */
+  width: 100% !important;
+  padding: 32px 32px !important;
+  min-height: 100vh;
   box-sizing: border-box;
+  overflow-x: hidden;
 }
 
 .top-header {
@@ -1466,7 +1474,6 @@ html, body {
   color: #0f172a;
 }
 
-/* Buttons & Actions */
 .actions {
   display: flex;
   gap: 10px;
@@ -1500,10 +1507,9 @@ html, body {
 /* ==========================================================================
    5. DASHBOARD CARDS & GRIDS
    ========================================================================== */
-/* Stats Grid (Top 4 Cards) */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 20px;
   width: 100%;
   margin-bottom: 24px;
@@ -1537,7 +1543,6 @@ html, body {
   color: #94a3b8;
 }
 
-/* Mid Grid (Huddles & Priority Tasks) */
 .mid-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1546,7 +1551,6 @@ html, body {
   margin-bottom: 24px;
 }
 
-/* Standard Card Fix */
 .card {
   background: white;
   padding: 20px;
@@ -1562,7 +1566,6 @@ html, body {
   color: #0f172a;
 }
 
-/* Tasks & Tags */
 .task {
   display: flex;
   align-items: center;
@@ -1592,13 +1595,13 @@ html, body {
 .tag.growth { background: #fff7ed; color: #ea580c; }
 .tag.dev { background: #e0f2fe; color: #0284c7; }
 
-/* Table Section */
 .table-card {
   background: white;
   padding: 20px;
   border-radius: 12px;
   border: 1px solid #e2e8f0;
   width: 100%;
+  overflow-x: auto;
 }
 
 .doc-table {
@@ -1623,9 +1626,9 @@ html, body {
 }
 
 /* ==========================================================================
-   6. RESPONSIVE BREAKPOINTS
+   6. RESPONSIVE BREAKPOINTS (FIXED FOR MOBILE/DESKTOP)
    ========================================================================== */
-@media screen and (max-width: 1150px) {
+@media screen and (max-width: 1024px) {
   .stats-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -1637,9 +1640,9 @@ html, body {
   }
   
   .sidebar {
-    width: 70px;
-    min-width: 70px;
-    padding: 16px 8px;
+    width: 60px;
+    min-width: 60px;
+    padding: 16px 6px;
     align-items: center;
   }
 
@@ -1652,9 +1655,22 @@ html, body {
 
   .sidebar .item {
     justify-content: center !important;
+    padding: 10px 0;
   }
 
   .main {
-    padding: 20px 16px !important;
+    padding: 16px 12px !important;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .sidebar {
+    width: 50px;
+    min-width: 50px;
+    padding: 12px 4px;
+  }
+
+  .main {
+    padding: 12px 8px !important;
   }
 }

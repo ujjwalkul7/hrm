@@ -1,12 +1,15 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 /* =========================================================
-   GLOBAL SOFT GRADIENT BACKGROUND & ANIMATIONS
+   1. GLOBAL RESET & SAFEGUARDS (PREVENTS OVERFLOW)
    ========================================================= */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
 .attendance-page {
   font-family: 'Plus Jakarta Sans', sans-serif;
   padding: 32px 40px;
-  /* Soft Pastel Ambient Mesh Gradient */
   background: 
     radial-gradient(at 0% 0%, rgba(238, 242, 255, 0.8) 0px, transparent 50%),
     radial-gradient(at 100% 0%, rgba(250, 232, 255, 0.7) 0px, transparent 50%),
@@ -14,23 +17,26 @@
     linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
   background-attachment: fixed;
   min-height: 100vh;
-  box-sizing: border-box;
-  animation: fadeInPage 0.5s ease-out;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  animation: fadeInPage 0.4s ease-out;
 }
 
 @keyframes fadeInPage {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 /* =========================================================
-   HEADER SECTION
+   2. PAGE HEADER
    ========================================================= */
 .page-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 28px;
+  gap: 16px;
 }
 
 .page-header h1 {
@@ -66,6 +72,7 @@
   font-weight: 700;
   cursor: pointer;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
 }
 
 .primary-btn {
@@ -95,26 +102,28 @@
 }
 
 /* =========================================================
-   METRICS DASHBOARD CARDS (GLASS & GLOW)
+   3. METRICS DASHBOARD CARDS (DESKTOP DEFAULT)
    ========================================================= */
 .metrics-dashboard-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
   margin-bottom: 28px;
+  width: 100%;
 }
 
 .metric-card {
   background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(12px);
   border-radius: 18px;
-  padding: 20px 22px;
+  padding: 18px 20px;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow: 0 8px 24px rgba(149, 157, 165, 0.06);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  min-width: 0;
 }
 
 .metric-card:hover {
@@ -124,8 +133,8 @@
 }
 
 .metric-icon {
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   border-radius: 14px;
   display: flex;
   align-items: center;
@@ -141,6 +150,7 @@
 .metric-data {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .metric-label {
@@ -148,11 +158,14 @@
   font-weight: 800;
   color: #64748b;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .metric-value {
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 800;
   color: #0f172a;
   line-height: 1.1;
@@ -160,13 +173,13 @@
 }
 
 .metric-value small {
-  font-size: 13px;
+  font-size: 12px;
   color: #16a34a;
   font-weight: 700;
 }
 
 /* =========================================================
-   ATTENDANCE MAIN CARD & TOOLBAR
+   4. ATTENDANCE MAIN CARD & TOOLBAR
    ========================================================= */
 .attendance-main-card {
   background: rgba(255, 255, 255, 0.9);
@@ -175,10 +188,11 @@
   border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.04);
   overflow: hidden;
+  width: 100%;
 }
 
 .card-toolbar {
-  padding: 18px 28px;
+  padding: 18px 24px;
   background: linear-gradient(135deg, rgba(248, 250, 252, 0.8) 0%, rgba(241, 245, 249, 0.5) 100%);
   border-bottom: 1px solid rgba(226, 232, 240, 0.8);
   display: flex;
@@ -200,8 +214,8 @@
   background: #ffffff;
   border: 1px solid #cbd5e1;
   border-radius: 12px;
-  padding: 8px 14px;
-  gap: 10px;
+  padding: 8px 12px;
+  gap: 8px;
   box-shadow: 0 2px 6px rgba(0,0,0,0.02);
 }
 
@@ -212,7 +226,7 @@
 .date-picker-box input {
   border: none;
   outline: none;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
   color: #1e293b;
   background: transparent;
@@ -231,18 +245,13 @@
   cursor: pointer;
   color: #475569;
   transition: all 0.2s ease;
-}
-
-.icon-btn:hover {
-  background: #f8fafc;
-  border-color: #94a3b8;
-  color: #0f172a;
+  flex-shrink: 0;
 }
 
 .toolbar-right {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .search-bar-wrapper {
@@ -254,16 +263,6 @@
   border: 1px solid #cbd5e1;
   width: 220px;
   transition: all 0.2s ease;
-}
-
-.search-bar-wrapper:focus-within {
-  border-color: #6366f1;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
-}
-
-.search-bar-wrapper .search-icon {
-  color: #94a3b8;
-  margin-right: 8px;
 }
 
 .search-bar-wrapper input {
@@ -285,34 +284,23 @@
   font-size: 12.5px;
   font-weight: 800;
   cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.action-pill-btn:hover {
-  transform: translateY(-1px);
-  background: #d1fae5;
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+  white-space: nowrap;
 }
 
 /* =========================================================
-   MEMBER ROWS & INTERACTIVE TOGGLES
+   5. MEMBER ROWS & INTERACTIVE TOGGLES
    ========================================================= */
 .members-scroll-area {
-  padding: 0 28px;
+  padding: 0 24px;
 }
 
 .member-log-item {
   display: grid;
   grid-template-columns: 2.2fr 2.6fr 1.8fr 1.4fr;
   align-items: center;
-  gap: 20px;
-  padding: 18px 0;
+  gap: 16px;
+  padding: 16px 0;
   border-bottom: 1px solid rgba(241, 245, 249, 0.9);
-  transition: background 0.2s ease;
-}
-
-.member-log-item:hover {
-  background: rgba(248, 250, 252, 0.5);
 }
 
 .member-log-item:last-child {
@@ -322,7 +310,8 @@
 .member-info {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
+  min-width: 0;
 }
 
 .avatar-small {
@@ -336,24 +325,27 @@
   justify-content: center;
   font-weight: 800;
   font-size: 15px;
-  box-shadow: 0 4px 10px rgba(99, 102, 241, 0.25);
+  flex-shrink: 0;
 }
 
 .member-name {
   display: block;
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 700;
   color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .member-role {
   display: block;
-  font-size: 11.5px;
+  font-size: 11px;
   color: #64748b;
   font-weight: 500;
 }
 
-/* Animated Interactive Status Selector */
+/* STATUS TABS GROUP */
 .status-selector-group {
   display: flex;
   background: #f1f5f9;
@@ -361,34 +353,22 @@
   border-radius: 12px;
   gap: 3px;
   border: 1px solid #e2e8f0;
+  width: 100%;
 }
 
 .status-btn {
   border: none;
   background: transparent;
-  padding: 7px 14px;
-  font-size: 11.5px;
+  padding: 7px 10px;
+  font-size: 11px;
   font-weight: 700;
-  border-radius: 9px;
+  border-radius: 8px;
   cursor: pointer;
   color: #64748b;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.status-btn:hover {
-  color: #1e293b;
-}
-
-/* Active Pill Animations */
-.status-btn.active {
-  animation: statusPop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-}
-
-@keyframes statusPop {
-  0% { transform: scale(0.92); }
-  50% { transform: scale(1.04); }
-  100% { transform: scale(1); }
+  flex: 1;
+  text-align: center;
+  white-space: nowrap;
+  transition: all 0.2s ease;
 }
 
 .status-btn.active.present { background: #dcfce7; color: #15803d; }
@@ -396,13 +376,13 @@
 .status-btn.active.halfday { background: #fef3c7; color: #b45309; }
 .status-btn.active.leave { background: #f3e8ff; color: #6b21a8; }
 
-/* Log Times Display */
+/* LOG TIMES */
 .log-times {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   background: #f8fafc;
-  padding: 8px 14px;
+  padding: 8px 12px;
   border-radius: 10px;
   border: 1px solid #f1f5f9;
   justify-content: center;
@@ -411,8 +391,7 @@
 .log-time-block {
   display: flex;
   align-items: center;
-  gap: 6px;
-  color: #64748b;
+  gap: 4px;
 }
 
 .log-time-block .label {
@@ -420,12 +399,11 @@
   font-size: 9px;
   font-weight: 800;
   color: #94a3b8;
-  letter-spacing: 0.04em;
 }
 
 .log-time-block .value {
   display: block;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   color: #1e293b;
 }
@@ -435,7 +413,6 @@
   font-weight: 800;
 }
 
-/* Location & Total Hours Badge */
 .location-hours-box {
   display: flex;
   flex-direction: column;
@@ -448,48 +425,52 @@
   color: #3730a3;
   font-size: 11px;
   font-weight: 800;
-  padding: 3px 10px;
-  border-radius: 8px;
+  padding: 3px 8px;
+  border-radius: 6px;
 }
 
 .geofence-tag {
-  font-size: 10.5px;
+  font-size: 10px;
   color: #64748b;
   font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 4px;
 }
 
 /* =========================================================
-   PERFECT MOBILE & SMALL SCREEN RESPONSIVENESS (375px FIX)
+   6. TABLET BREAKPOINT (820px - 1024px)
    ========================================================= */
-
-/* Box sizing protection */
-*, *::before, *::after {
-  box-sizing: border-box;
-}
-
-@media (max-width: 768px) {
-  /* 1. Page Base Layout Adjustments */
+@media (max-width: 1024px) {
   .attendance-page {
-    padding: 16px 12px;
+    padding: 20px 16px;
   }
 
-  /* 2. Header Layout */
+  .metrics-dashboard-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .member-log-item {
+    grid-template-columns: 1.8fr 2.4fr 1.6fr auto;
+    gap: 12px;
+  }
+}
+
+/* =========================================================
+   7. MOBILE BREAKPOINT (SAMSUNG GALAXY / ALL PHONES 360px-768px)
+   ========================================================= */
+@media (max-width: 768px) {
+  .attendance-page {
+    padding: 12px 8px;
+  }
+
   .page-header {
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
   }
 
   .page-header h1 {
     font-size: 20px;
-  }
-
-  .page-header p {
-    font-size: 12px;
   }
 
   .header-actions {
@@ -502,46 +483,67 @@
     width: 100%;
     justify-content: center;
     padding: 10px;
-    font-size: 12px;
   }
 
-  /* 3. Top Metrics Bar Fix */
+  /* DYNAMIC 2x2 GRID FOR TOP STAT CARDS */
   .metrics-dashboard-grid {
-    grid-template-columns: repeat(2, 1fr); /* 2x2 grid on mobile */
-    gap: 10px;
-    margin-bottom: 20px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+    width: 100%;
   }
 
   .metric-card {
-    padding: 12px 14px;
-    gap: 10px;
+    padding: 10px 10px;
+    gap: 8px;
+    width: 100%;
     border-radius: 14px;
+    min-width: 0;
   }
 
   .metric-icon {
-    width: 38px;
-    height: 38px;
+    width: 34px;
+    height: 34px;
     border-radius: 10px;
+    flex-shrink: 0;
   }
 
-  .metric-value {
-    font-size: 18px;
+  .metric-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .metric-data {
+    min-width: 0;
+    flex: 1;
   }
 
   .metric-label {
-    font-size: 9.5px;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1.15;
+    white-space: normal;
+    word-break: break-word;
+    letter-spacing: 0;
   }
 
-  /* 4. Toolbar Controls (Search & Date Navigator) */
-  .attendance-main-card {
-    border-radius: 16px;
+  .metric-value {
+    font-size: 16px;
+    font-weight: 800;
+    margin-top: 2px;
   }
 
+  .metric-value small {
+    font-size: 10px;
+  }
+
+  /* TOOLBAR & SEARCH STACK */
   .card-toolbar {
-    padding: 14px;
+    padding: 12px;
     flex-direction: column;
     align-items: stretch;
-    gap: 12px;
+    gap: 10px;
   }
 
   .date-navigator {
@@ -557,58 +559,51 @@
   .toolbar-right {
     flex-direction: column;
     width: 100%;
-    gap: 10px;
+    gap: 8px;
   }
 
-  .search-bar-wrapper {
-    width: 100%;
-  }
-
-  .action-pill-btn {
+  .search-bar-wrapper, .action-pill-btn {
     width: 100%;
     justify-content: center;
   }
 
-  /* 5. Member Log Row Layout */
+  /* MEMBER CARDS MOBILE LAYOUT */
   .members-scroll-area {
-    padding: 0 12px;
+    padding: 0 8px;
   }
 
   .member-log-item {
-    grid-template-columns: 1fr; /* Stack vertically for cards */
-    gap: 12px;
-    padding: 14px 0;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 12px 0;
   }
 
   .member-info {
     width: 100%;
   }
 
-  /* 6. STATUS TABS: STRICT 2x2 GRID FIX (Single line stacking prevent karta hai) */
+  /* STATUS TABS 2x2 MATRIX */
   .status-selector-group {
     display: grid;
-    grid-template-columns: repeat(2, 1fr); /* 2/2 Matrix Grid Layout */
-    gap: 6px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
     width: 100%;
     background: #f1f5f9;
-    padding: 6px;
-    border-radius: 12px;
+    padding: 4px;
+    border-radius: 10px;
   }
 
   .status-btn {
     width: 100%;
     text-align: center;
-    padding: 8px 4px;
-    font-size: 11px;
-    border-radius: 8px;
-    white-space: nowrap;
+    padding: 7px 2px;
+    font-size: 10.5px;
+    border-radius: 6px;
   }
 
-  /* 7. Log Times & Hours Layout */
   .log-times {
     width: 100%;
     justify-content: space-around;
-    padding: 10px;
   }
 
   .location-hours-box {
@@ -616,168 +611,57 @@
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    padding-top: 4px;
-    border-top: 1px dashed #e2e8f0;
-  }
-}
-
-@media (max-width: 380px) {
-  .attendance-page {
-    padding: 12px 8px;
-  }
-
-  .page-header h1 {
-    font-size: 18px;
-  }
-
-  .status-btn {
-    font-size: 10px;
-    padding: 7px 2px;
-  }
-}
-
-
-/* =========================================================
-   TABLET & IPAD AIR RESPONSIVENESS (1024px / 820px FIX)
-   ========================================================= */
-
-/* Main Container Horizontal Overflow Safeguard */
-.attendance-page {
-  width: 100%;
-  max-width: 100%;
-  overflow-x: hidden; /* Screen ke bahar leakage roko */
-}
-
-/* TABLET FIX (iPad Air 820px & Nest Hubs) */
-@media (max-width: 1024px) {
-  .attendance-page {
-    padding: 20px 16px;
-  }
-
-  /* 1. Header Layout Adjustments */
-  .page-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
-  }
-
-  .header-actions {
-    width: 100%;
-    justify-content: flex-start;
-  }
-
-  /* 2. Top Metrics Grid (2x2 Matrix) */
-  .metrics-dashboard-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-  }
-
-  .metric-card {
-    padding: 14px 16px;
-  }
-
-  /* 3. Toolbar (Search & Date Adjustments) */
-  .card-toolbar {
-    padding: 14px 16px;
-    gap: 12px;
-  }
-
-  .toolbar-right {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .search-bar-wrapper {
-    flex: 1;
-    width: auto;
-  }
-
-  /* 4. Member Log Table Grid Overhaul (Prevents Clipping) */
-  .members-scroll-area {
-    padding: 0 16px;
-    overflow-x: auto; /* Fallback horizontal scroll agar screen bohot chhoti ho */
-  }
-
-  .member-log-item {
-    /* Auto-fit proportions for tablet width */
-    grid-template-columns: 1.8fr 2fr 1.5fr auto;
-    gap: 12px;
-    padding: 14px 0;
-  }
-
-  /* Compact Status Pills for iPad Screens */
-  .status-selector-group {
-    padding: 2px;
-  }
-
-  .status-btn {
-    padding: 6px 8px;
-    font-size: 10.5px;
-  }
-
-  /* Compact Log Times Block */
-  .log-times {
-    padding: 6px 8px;
-    gap: 6px;
-  }
-
-  .log-time-block .value {
-    font-size: 11px;
-  }
-
-  .hours-badge {
-    font-size: 10px;
-    padding: 2px 6px;
-  }
-
-  .geofence-tag {
-    font-size: 9.5px;
-  }
-}
-
-/* MOBILE FIX (Under 768px - Full Mobile Card Layout) */
-@media (max-width: 768px) {
-  .header-actions {
-    flex-direction: column;
-  }
-
-  .primary-btn, .secondary-btn {
-    width: 100%;
-    justify-content: center;
-  }
-
-  .toolbar-right {
-    flex-direction: column;
-  }
-
-  .action-pill-btn {
-    width: 100%;
-    justify-content: center;
-  }
-
-  /* Mobile Grid Stack */
-  .member-log-item {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  /* 2x2 Grid for Mobile Status Tabs */
-  .status-selector-group {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 4px;
-  }
-
-  .status-btn {
-    width: 100%;
-    text-align: center;
-  }
-
-  .location-hours-box {
-    flex-direction: row;
-    justify-content: space-between;
-    width: 100%;
     padding-top: 6px;
     border-top: 1px dashed #e2e8f0;
   }
+}
+
+
+
+
+/* ==========================================================================
+   ISOLATE ATTENDANCE STATUS BUTTONS FROM GLOBAL OVERRIDES
+   ========================================================================== */
+
+/* 1. Inactive State (Transparent / Soft Grey) */
+.attendance-page .status-selector-group button.status-btn {
+  background: transparent !important;
+  color: #64748b !important;
+  border: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.attendance-page .status-selector-group button.status-btn:hover {
+  background: rgba(226, 232, 240, 0.7) !important;
+  color: #334155 !important;
+}
+
+/* 2. Active States (Original Distinct Colors) */
+.attendance-page .status-selector-group button.status-btn.active.present {
+  background: #dcfce7 !important;
+  color: #15803d !important;
+  font-weight: 800 !important;
+  box-shadow: 0 2px 6px rgba(22, 163, 74, 0.15) !important;
+}
+
+.attendance-page .status-selector-group button.status-btn.active.absent {
+  background: #ffe4e6 !important;
+  color: #b91c1c !important;
+  font-weight: 800 !important;
+  box-shadow: 0 2px 6px rgba(225, 29, 72, 0.15) !important;
+}
+
+.attendance-page .status-selector-group button.status-btn.active.halfday {
+  background: #fef3c7 !important;
+  color: #b45309 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 2px 6px rgba(217, 119, 6, 0.15) !important;
+}
+
+.attendance-page .status-selector-group button.status-btn.active.leave {
+  background: #f3e8ff !important;
+  color: #6b21a8 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 2px 6px rgba(147, 51, 234, 0.15) !important;
 }

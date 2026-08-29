@@ -309,8 +309,149 @@
 
 
 
+// import { NavLink, useNavigate } from "react-router-dom";
+// import { useContext } from "react";
+// import { AuthContext } from "../context/AuthContext";
+// import "../styles/sidebar.css";
+// import {
+//   LayoutDashboard,
+//   Calendar,
+//   CheckSquare,
+//   Users,
+//   Briefcase,
+//   FileText,
+//   Rocket,
+//   LogOut,
+//   Clock,       // 👈 Attendance ke liye icon
+//   CreditCard   // 👈 Payroll ke liye icon
+// } from "lucide-react";
+
+// export default function Sidebar() {
+//   const { currentUser, logoutUser } = useContext(AuthContext);
+//   const navigate = useNavigate();
+
+//   const linkClass = ({ isActive }) => (isActive ? "item active" : "item");
+
+//   const handleLogout = () => {
+//     logoutUser();
+//     navigate("/");
+//   };
+
+//   return (
+//     <aside className="sidebar">
+//       {/* Top Navigation Block */}
+//       <div className="sidebar-top">
+//         <div className="sidebar-brand">
+//           <div className="logo-area">
+//             <Rocket size={18} className="brand-icon" />
+//             <span className="logo">LaunchOS</span>
+//           </div>
+//           <div className="sub">Acme Startup · 12 members</div>
+//         </div>
+
+//         {/* WORKSPACE SECTION */}
+//         <div className="section">
+//           <div className="title">WORKSPACE</div>
+//           <NavLink to="/dashboard" className={linkClass}>
+//             <div className="row">
+//               <LayoutDashboard size={16} />
+//               <span>Dashboard</span>
+//             </div>
+//           </NavLink>
+//           <NavLink to="/huddle" className={linkClass}>
+//             <div className="row">
+//               <Calendar size={16} />
+//               <span>Daily huddle</span>
+//             </div>
+//           </NavLink>
+//           <NavLink to="/tasks" className={linkClass}>
+//             <div className="row">
+//               <CheckSquare size={16} />
+//               <span>Tasks</span>
+//             </div>
+//           </NavLink>
+//         </div>
+
+//         {/* PEOPLE SECTION */}
+//         <div className="section">
+//           <div className="title">PEOPLE</div>
+//           <NavLink to="/team" className={linkClass}>
+//             <div className="row">
+//               <Users size={16} />
+//               <span>Team & roles</span>
+//             </div>
+//           </NavLink>
+          
+//           {/* ➕ NEW ATTENDANCE TAB */}
+//           <NavLink to="/attendance" className={linkClass}>
+//             <div className="row">
+//               <Clock size={16} />
+//               <span>Attendance</span>
+//             </div>
+//           </NavLink>
+
+//           {/* ➕ NEW PAYROLL TAB */}
+//           <NavLink to="/payroll" className={linkClass}>
+//             <div className="row">
+//               <CreditCard size={16} />
+//               <span>Payroll</span>
+//             </div>
+//           </NavLink>
+
+//           <NavLink to="/hiring" className={linkClass}>
+//             <div className="row">
+//               <Briefcase size={16} />
+//               <span>Hiring pipeline</span>
+//             </div>
+//           </NavLink>
+//         </div>
+
+//         {/* DOCUMENTS SECTION */}
+//         <div className="section">
+//           <div className="title">DOCUMENTS</div>
+//           <NavLink to="/templates" className={linkClass}>
+//             <div className="row">
+//               <FileText size={16} />
+//               <span>Templates</span>
+//             </div>
+//           </NavLink>
+//         </div>
+//       </div>
+
+//       {/* 👤 User Profile Footer */}
+//       {currentUser && (
+//         <div className="sidebar-footer">
+//           <div className="user-details">
+//             <span className="user-name">{currentUser.name || "Adit Gupta"}</span>
+//             <span className="user-email">{currentUser.email || "aditguptaad@gmail.com"}</span>
+//           </div>
+//           <button
+//             onClick={handleLogout}
+//             className="logout-btn"
+//             title="Logout Account"
+//           >
+//             <LogOut size={16} />
+//           </button>
+//         </div>
+//       )}
+//     </aside>
+//   );
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
 import { NavLink, useNavigate } from "react-router-dom";
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { AuthContext } from "../context/AuthContext";
 import "../styles/sidebar.css";
 import {
@@ -322,17 +463,20 @@ import {
   FileText,
   Rocket,
   LogOut,
-  Clock,       // 👈 Attendance ke liye icon
-  CreditCard   // 👈 Payroll ke liye icon
+  Clock,       // Attendance icon
+  CreditCard   // Payroll icon
 } from "lucide-react";
 
 export default function Sidebar() {
   const { currentUser, logoutUser } = useContext(AuthContext);
   const navigate = useNavigate();
 
+  // 🔒 Logout Confirmation State
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+
   const linkClass = ({ isActive }) => (isActive ? "item active" : "item");
 
-  const handleLogout = () => {
+  const handleLogoutConfirm = () => {
     logoutUser();
     navigate("/");
   };
@@ -382,7 +526,6 @@ export default function Sidebar() {
             </div>
           </NavLink>
           
-          {/* ➕ NEW ATTENDANCE TAB */}
           <NavLink to="/attendance" className={linkClass}>
             <div className="row">
               <Clock size={16} />
@@ -390,7 +533,6 @@ export default function Sidebar() {
             </div>
           </NavLink>
 
-          {/* ➕ NEW PAYROLL TAB */}
           <NavLink to="/payroll" className={linkClass}>
             <div className="row">
               <CreditCard size={16} />
@@ -421,17 +563,59 @@ export default function Sidebar() {
       {/* 👤 User Profile Footer */}
       {currentUser && (
         <div className="sidebar-footer">
-          <div className="user-details">
-            <span className="user-name">{currentUser.name || "Adit Gupta"}</span>
-            <span className="user-email">{currentUser.email || "aditguptaad@gmail.com"}</span>
-          </div>
-          <button
-            onClick={handleLogout}
-            className="logout-btn"
-            title="Logout Account"
-          >
-            <LogOut size={16} />
-          </button>
+          {!showLogoutConfirm ? (
+            <>
+              <div className="user-details">
+                <span className="user-name">{currentUser.name || "Adit Gupta"}</span>
+                <span className="user-email">{currentUser.email || "aditguptaad@gmail.com"}</span>
+              </div>
+              <button
+                onClick={() => setShowLogoutConfirm(true)}
+                className="logout-btn"
+                title="Logout Account"
+              >
+                <LogOut size={16} />
+              </button>
+            </>
+          ) : (
+            <div className="logout-confirm-box" style={{ width: "100%", display: "flex", flexDirection: "column", gap: "6px" }}>
+              <span style={{ fontSize: "12px", fontWeight: "600", color: "#374151" }}>Do you want to logout?</span>
+              <div style={{ display: "flex", gap: "8px" }}>
+                <button
+                  onClick={handleLogoutConfirm}
+                  style={{
+                    flex: 1,
+                    padding: "4px 8px",
+                    backgroundColor: "#ef4444",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: "4px",
+                    cursor: "pointer",
+                    fontSize: "12px",
+                    fontWeight: "600"
+                  }}
+                >
+                  Yes
+                </button>
+                <button
+                  onClick={() => setShowLogoutConfirm(false)}
+                  style={{
+                    flex: 1,
+                    padding: "4px 8px",
+                    backgroundColor: "#e5e7eb",
+                    color: "#374151",
+                    border: "none",
+                    borderRadius: "4px",
+                    cursor: "pointer",
+                    fontSize: "12px",
+                    fontWeight: "600"
+                  }}
+                >
+                  No
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </aside>

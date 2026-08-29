@@ -173,18 +173,16 @@
 
 
 
-/* ==========================================================================
-   HUDDLE CONTAINER & CARDS OVERRIDES
-   ========================================================================== */
 
-.huddle-container {
+
+/* .huddle-container {
   width: 100% !important;
   max-width: 1000px !important;
   margin: 0 auto !important;
   box-sizing: border-box !important;
 }
 
-/* Outer Cards */
+
 .card {
   background: #ffffff !important;
   border: 1px solid #e2e8f0 !important;
@@ -195,7 +193,7 @@
   box-sizing: border-box !important;
 }
 
-/* Top Header */
+
 .top-header {
   display: flex !important;
   justify-content: space-between !important;
@@ -219,7 +217,7 @@
   gap: 10px !important;
 }
 
-/* Join Input Area */
+
 .join-input-group {
   display: flex !important;
   gap: 12px !important;
@@ -252,7 +250,7 @@
   box-sizing: border-box !important;
 }
 
-/* Base Buttons */
+
 .btn {
   padding: 10px 18px !important;
   border-radius: 8px !important;
@@ -271,7 +269,7 @@
   border: none !important;
 }
 
-/* Schedule Elements */
+
 .schedule-row {
   display: flex !important;
   gap: 12px !important;
@@ -353,9 +351,7 @@
   box-sizing: border-box !important;
 }
 
-/* ==========================================================================
-   RESPONSIVE BREAKPOINTS (Mobile & Small Screens Only)
-   ========================================================================== */
+
 
 @media screen and (max-width: 600px) {
   .top-header {
@@ -386,5 +382,562 @@
   .meeting-item {
     flex-direction: column !important;
     align-items: flex-start !important;
+  }
+} */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ==========================================================================
+   HUDDLE CONTAINER & CARDS OVERRIDES (WITH SOFT GRADIENTS)
+   ========================================================================== */
+
+.huddle-container {
+  width: 100% !important;
+  max-width: 1000px !important;
+  margin: 0 auto !important;
+  box-sizing: border-box !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  color: #1e293b !important;
+  overflow-x: hidden !important;
+  padding: 0 12px !important;
+}
+
+/* Outer Cards - Soft Mesh Gradient */
+.huddle-container .card {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 18px !important;
+  padding: 22px !important;
+  margin-bottom: 22px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  box-shadow: 0 10px 30px -10px rgba(99, 102, 241, 0.05),
+              0 4px 12px rgba(0, 0, 0, 0.02) !important;
+  overflow: hidden !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+/* Top Header */
+.huddle-container .top-header {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  width: 100% !important;
+  margin-bottom: 24px !important;
+  box-sizing: border-box !important;
+  gap: 16px !important;
+  flex-wrap: wrap !important;
+}
+
+.huddle-container .top-header-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 16px !important;
+  min-width: 0 !important;
+  flex: 1 !important;
+}
+
+.huddle-container .header-icon-box {
+  width: 50px !important;
+  height: 50px !important;
+  background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%) !important;
+  border-radius: 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #7c3aed !important;
+  font-size: 22px !important;
+  flex-shrink: 0 !important;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.12) !important;
+}
+
+.huddle-container .top-header h1 {
+  margin: 0 !important;
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+  word-break: break-word !important;
+}
+
+.huddle-container .top-header p {
+  margin: 4px 0 0 0 !important;
+  font-size: 13px !important;
+  color: #64748b !important;
+  word-break: break-word !important;
+}
+
+.huddle-container .huddle-header-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  flex-wrap: wrap !important;
+}
+
+/* Base Buttons */
+.huddle-container .btn {
+  padding: 10px 20px !important;
+  border-radius: 12px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+  color: #4f46e5 !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  transition: all 0.2s ease !important;
+}
+
+.huddle-container .btn:hover {
+  border-color: #a5b4fc !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Gradient Primary Button */
+.huddle-container .btn.primary {
+  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3) !important;
+}
+
+.huddle-container .btn.primary:hover {
+  background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%) !important;
+  box-shadow: 0 6px 18px rgba(79, 70, 229, 0.4) !important;
+}
+
+.huddle-container .card-header-title {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin-bottom: 16px !important;
+}
+
+.huddle-container .card-header-title h3 {
+  margin: 0 !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #1e293b !important;
+}
+
+.huddle-container .card-header-title .icon-purple {
+  color: #6366f1 !important;
+  font-size: 18px !important;
+}
+
+/* Join Input Area */
+.huddle-container .join-input-group {
+  display: flex !important;
+  gap: 12px !important;
+  margin-top: 12px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.huddle-container .join-input-group input {
+  flex: 1 !important;
+  min-width: 0 !important;
+  padding: 12px 16px !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  font-size: 14px !important;
+  outline: none !important;
+  box-sizing: border-box !important;
+  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%) !important;
+  color: #334155 !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.huddle-container .join-input-group input:focus {
+  border-color: #818cf8 !important;
+  box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.15) !important;
+}
+
+.huddle-container .join-input-group button {
+  padding: 12px 24px !important;
+  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  white-space: nowrap !important;
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.25) !important;
+}
+
+/* Schedule Form Elements */
+.huddle-container .input {
+  padding: 12px 14px !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  font-size: 14px !important;
+  background: #f8fafc !important;
+  outline: none !important;
+  box-sizing: border-box !important;
+}
+
+.huddle-container .input.full-width {
+  width: 100% !important;
+}
+
+.huddle-container .schedule-row {
+  display: flex !important;
+  gap: 12px !important;
+  margin-top: 12px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.huddle-container .schedule-row input,
+.huddle-container .schedule-row select {
+  flex: 1 !important;
+  min-width: 0 !important;
+  padding: 10px !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  font-size: 14px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  background: #f8fafc !important;
+}
+
+.huddle-container .repeat-row {
+  display: flex !important;
+  gap: 8px !important;
+  margin: 16px 0 !important;
+  flex-wrap: wrap !important;
+}
+
+.huddle-container .repeat-btn {
+  padding: 8px 16px !important;
+  border-radius: 10px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #ffffff !important;
+  cursor: pointer !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #475569 !important;
+  box-sizing: border-box !important;
+  transition: all 0.2s ease !important;
+}
+
+.huddle-container .repeat-btn.active {
+  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25) !important;
+}
+
+.huddle-container .participants-container {
+  margin-top: 15px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.huddle-container .chips {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  margin-bottom: 8px !important;
+}
+
+.huddle-container .chip {
+  background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%) !important;
+  color: #3730a3 !important;
+  padding: 6px 12px !important;
+  border-radius: 20px !important;
+  display: flex !important;
+  gap: 6px !important;
+  align-items: center !important;
+  font-size: 13px !important;
+  max-width: 100% !important;
+  word-break: break-all !important;
+  font-weight: 500 !important;
+}
+
+/* ==========================================================================
+   MEETING ITEM CARD ACCENTS (GRADIENT THEMES)
+   ========================================================================== */
+
+.huddle-container .meeting-item {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 18px !important;
+  border-radius: 14px !important;
+  margin-top: 14px !important;
+  gap: 16px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  border: 1px solid #e2e8f0 !important;
+  overflow: hidden !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.huddle-container .meeting-item:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Theme 1: Purple Gradient Accent */
+.huddle-container .meeting-item.theme-purple {
+  background: linear-gradient(90deg, #faf5ff 0%, #ffffff 40%) !important;
+  border-left: 5px solid #8b5cf6 !important;
+}
+.huddle-container .meeting-item.theme-purple .meeting-icon-box {
+  background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%) !important;
+  color: #7c3aed !important;
+}
+.huddle-container .meeting-item.theme-purple .badge-time {
+  background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%) !important;
+  color: #6d28d9 !important;
+}
+.huddle-container .meeting-item.theme-purple .btn-join-item {
+  background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.25) !important;
+}
+
+/* Theme 2: Green Gradient Accent */
+.huddle-container .meeting-item.theme-green {
+  background: linear-gradient(90deg, #f0fdf4 0%, #ffffff 40%) !important;
+  border-left: 5px solid #10b981 !important;
+}
+.huddle-container .meeting-item.theme-green .meeting-icon-box {
+  background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%) !important;
+  color: #059669 !important;
+}
+.huddle-container .meeting-item.theme-green .badge-time {
+  background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%) !important;
+  color: #047857 !important;
+}
+.huddle-container .meeting-item.theme-green .btn-join-item {
+  background: linear-gradient(135deg, #34d399 0%, #10b981 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25) !important;
+}
+
+/* Theme 3: Blue Gradient Accent */
+.huddle-container .meeting-item.theme-blue {
+  background: linear-gradient(90deg, #eff6ff 0%, #ffffff 40%) !important;
+  border-left: 5px solid #3b82f6 !important;
+}
+.huddle-container .meeting-item.theme-blue .meeting-icon-box {
+  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%) !important;
+  color: #2563eb !important;
+}
+.huddle-container .meeting-item.theme-blue .badge-time {
+  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%) !important;
+  color: #1d4ed8 !important;
+}
+.huddle-container .meeting-item.theme-blue .btn-join-item {
+  background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25) !important;
+}
+
+.huddle-container .meeting-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  min-width: 0 !important;
+  flex: 1 !important;
+}
+
+.huddle-container .meeting-icon-box {
+  width: 46px !important;
+  height: 46px !important;
+  border-radius: 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 18px !important;
+  font-weight: bold !important;
+  flex-shrink: 0 !important;
+}
+
+.huddle-container .meeting-details {
+  min-width: 0 !important;
+  flex: 1 !important;
+}
+
+.huddle-container .meeting-details h4 {
+  margin: 0 0 4px 0 !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+  word-break: break-word !important;
+}
+
+.huddle-container .meeting-details .participants-text {
+  margin: 0 0 6px 0 !important;
+  font-size: 13px !important;
+  color: #64748b !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  word-break: break-word !important;
+}
+
+.huddle-container .meeting-link-box {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-size: 12px !important;
+  color: #6366f1 !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+.huddle-container .meeting-link-box span {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  min-width: 0 !important;
+  flex: 1 !important;
+  display: block !important;
+}
+
+.huddle-container .copy-pill-btn {
+  border: none !important;
+  background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%) !important;
+  color: #475569 !important;
+  padding: 4px 10px !important;
+  border-radius: 12px !important;
+  cursor: pointer !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  flex-shrink: 0 !important;
+  transition: all 0.2s ease !important;
+}
+
+.huddle-container .copy-pill-btn:hover {
+  background: #cbd5e1 !important;
+  color: #1e293b !important;
+}
+
+.huddle-container .meeting-right {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  gap: 6px !important;
+  flex-shrink: 0 !important;
+}
+
+.huddle-container .badge-time {
+  padding: 4px 12px !important;
+  border-radius: 14px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+
+.huddle-container .meeting-date-text {
+  font-size: 12px !important;
+  color: #64748b !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+
+.huddle-container .btn-join-item {
+  border: none !important;
+  padding: 8px 18px !important;
+  border-radius: 10px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  margin-top: 4px !important;
+  transition: transform 0.2s ease !important;
+}
+
+.huddle-container .btn-join-item:hover {
+  transform: translateX(2px) !important;
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS (Mobile & Small Screens)
+   ========================================================================== */
+
+@media screen and (max-width: 768px) {
+  .huddle-container .top-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  .huddle-container .huddle-header-actions {
+    width: 100% !important;
+  }
+
+  .huddle-container .huddle-header-actions button {
+    flex: 1 !important;
+  }
+
+  .huddle-container .meeting-item {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  .huddle-container .meeting-left {
+    width: 100% !important;
+  }
+
+  .huddle-container .meeting-right {
+    width: 100% !important;
+    align-items: flex-start !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    margin-top: 10px !important;
+    padding-top: 10px !important;
+    border-top: 1px dashed #cbd5e1 !important;
+  }
+
+  .huddle-container .btn-join-item {
+    width: 100% !important;
+    margin-top: 8px !important;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .huddle-container .card {
+    padding: 16px !important;
+  }
+
+  .huddle-container .join-input-group {
+    flex-direction: column !important;
+  }
+
+  .huddle-container .join-input-group button {
+    width: 100% !important;
+  }
+
+  .huddle-container .schedule-row {
+    flex-direction: column !important;
   }
 }
