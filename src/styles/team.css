@@ -1161,3 +1161,104 @@
     grid-template-columns: 1fr !important;
   }
 }
+/* ─── STAFF LOGIN ADDITIONS ─── */
+.team-dept-label {
+  margin: -4px 0 8px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4f46e5;
+}
+
+.team-form-hint {
+  margin: 4px 0 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+.team-form-error {
+  margin: 8px 0 0 0;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #b91c1c;
+  background: #fef2f2;
+  border-radius: 8px;
+}
+
+.team-reset-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.team-reset-btn:hover {
+  border-color: #4f46e5;
+  color: #4f46e5;
+}
+
+.team-cred-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.team-cred-row > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.team-cred-row label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.team-cred-row span {
+  font-size: 14px;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+}
+
+.team-cred-password {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.team-reset-flag {
+  margin: -2px 0 8px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #b45309;
+}
+
+.team-reset-banner {
+  margin: 0 0 16px 0;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #92400e;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+}

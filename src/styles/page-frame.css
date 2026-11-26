@@ -1,0 +1,58 @@
+/* ==========================================================================
+   PAGE FRAME
+   Every page inside the app layout starts at the same spot: the Dashboard's
+   frame (20px inset, full width, no panel behind the page). Each page used to
+   set its own padding / max-width / background, so titles sat at different
+   heights and some pages floated in a tinted box. Keep this file imported last.
+   ========================================================================== */
+
+.layout .main > .dashboard-container,
+.layout .main > .team-container-v3,
+.layout .main > .attendance-page,
+.layout .main > .payroll-scope,
+.layout .main > .hiring-container-v3,
+.layout .main > .tasks-container,
+.layout .main > .huddle-container,
+.layout .main > .premium-templates-layout-canvas {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 20px !important;
+  background: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Payroll nests its own padded, tinted page inside the scope */
+.layout .main > .payroll-scope .payroll-page {
+  padding: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  background: none !important;
+}
+
+/* Title row: pin the heading to the top so tall widgets on the right (stat cards) don't push it down */
+.layout .main > .tasks-container .tasks-header {
+  align-items: flex-start !important;
+}
+
+@media screen and (max-width: 768px) {
+  .layout .main > .dashboard-container,
+  .layout .main > .team-container-v3,
+  .layout .main > .attendance-page,
+  .layout .main > .payroll-scope,
+  .layout .main > .hiring-container-v3,
+  .layout .main > .tasks-container,
+  .layout .main > .huddle-container,
+  .layout .main > .premium-templates-layout-canvas {
+    padding: 16px !important;
+  }
+
+  /* The root frame already insets the content, so .main adds no side padding of its own */
+  .layout .main {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+}

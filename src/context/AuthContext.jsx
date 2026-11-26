@@ -109,8 +109,9 @@
 
 
 
-import React, { createContext, useState } from 'react';
+import React, { createContext, useState, useCallback } from 'react';
 import axios from 'axios';
+import { API_URL } from "../config";
 
 // 1️⃣ Named Export explicitly defined
 export const AuthContext = createContext(null);
@@ -129,7 +130,7 @@ export const AuthProvider = ({ children }) => {
   // 🛠️ ADDED: Register Functionality
   const registerUser = async (name, email, password) => {
     try {
-      const response = await axios.post('http://localhost:5000/api/register', { 
+      const response = await axios.post(`${API_URL}/register`, { 
         name, 
         email, 
         password 
@@ -146,31 +147,53 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const loginUser = async (email, password) => {
+  // 🔐 portal: 'admin' (company admin / superadmin) or 'staff'
+  const loginUser = async (email, password, portal = 'admin') => {
     try {
-      const response = await axios.post('http://localhost:5000/api/login', { email, password });
-      
+      const response = await axios.post(`${API_URL}/login/${portal}`, { email, password });
+
       if (response.data) {
         const userData = response.data;
         setCurrentUser(userData);
         localStorage.setItem('user', JSON.stringify(userData));
-        return true;
+        return userData;
       }
     } catch (error) {
       console.error("Login Error:", error.response?.data?.message || error.message);
       alert(error.response?.data?.message || "Invalid Email or Password");
-      return false;
+      return null;
     }
   };
 
   const logoutUser = () => {
+    // 📅 Staff logging out = clock-out time for today's attendance
+    if (currentUser?.role === 'staff' && currentUser?.token) {
+      axios
+        .post(`${API_URL}/attendance/check-out`, {}, {
+          headers: { Authorization: `Bearer ${currentUser.token}` }
+        })
+        .catch(() => {});
+    }
     setCurrentUser(null);
     localStorage.removeItem('user');
   };
 
+  // Merge changes (e.g. after a password change) into the saved session
+  const updateCurrentUser = (changes) => {
+    const updated = { ...currentUser, ...changes };
+    setCurrentUser(updated);
+    localStorage.setItem('user', JSON.stringify(updated));
+  };
+
+  // Attach to API calls that need the logged-in user's token
+  const token = currentUser?.token;
+  const authHeaders = useCallback(() => ({
+    headers: { Authorization: `Bearer ${token}` }
+  }), [token]);
+
   return (
     // 🔑 Injecting registerUser inside context value bundle wrapper
-    <AuthContext.Provider value={{ currentUser, registerUser, loginUser, logoutUser }}>
+    <AuthContext.Provider value={{ currentUser, registerUser, loginUser, logoutUser, authHeaders, updateCurrentUser }}>
       {children}
     </AuthContext.Provider>
   );

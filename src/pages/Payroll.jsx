@@ -980,120 +980,82 @@
 
 
 
-import React, { useState, useMemo, useEffect } from "react";
-import { useTeam } from "../context/TeamContext";
+import { useState, useMemo, useEffect, useContext } from "react";
+import axios from "axios";
+import { AuthContext } from "../context/AuthContext";
+import PayslipModal from "../components/PayslipModal";
+import { monthLabel } from "../utils/monthLabel";
 import "../styles/payroll.css";
+import { API_URL } from "../config";
 import {
   IndianRupee,
   FileText,
-  Settings,
   Banknote,
   Search,
   Download,
   Users,
   CheckCircle2,
   TrendingUp,
-  X,
-  Printer,
   Edit3,
   Check,
-  RotateCcw
+  RotateCcw,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
 
-export default function Payroll() {
-  const { teamMembers = [] } = useTeam();
 
-  // State Management
+const currentMonth = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+};
+
+const shiftMonth = (month, delta) => {
+  const [y, m] = month.split("-").map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+};
+
+const DEFAULT_SALARY = { baseSalary: 0, allowances: 0, pfPercent: 12, taxPercent: 5 };
+
+export default function Payroll() {
+  const { currentUser, authHeaders } = useContext(AuthContext);
+
+  const [month, setMonth] = useState(currentMonth);
+  const [members, setMembers] = useState([]);
+  const [departments, setDepartments] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedRole, setSelectedRole] = useState("All");
+  const [selectedDept, setSelectedDept] = useState("All");
   const [selectedPayslip, setSelectedPayslip] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [processSuccess, setProcessSuccess] = useState(false);
+  const [notice, setNotice] = useState(null);
 
-  // Editable Member Salaries State
-  const [editableSalaries, setEditableSalaries] = useState({});
   const [editingId, setEditingId] = useState(null);
   const [tempEditValues, setTempEditValues] = useState({});
 
-  // Default Fallback Initializer
-  const defaultMembers = useMemo(() => {
-    return teamMembers.length > 0
-      ? teamMembers
-      : [
-          { id: 1, name: "Aarav Sharma", role: "Growth", email: "aarav@launchos.com" },
-          { id: 2, name: "Priya Patel", role: "Engineering", email: "priya@launchos.com" },
-          { id: 3, name: "Rohan Verma", role: "Design", email: "rohan@launchos.com" },
-          { id: 4, name: "Ananya Iyer", role: "Growth", email: "ananya@launchos.com" }
-        ];
-  }, [teamMembers]);
-
-  // Sync state with incoming team members
+  // 💰 Salaries + this month's issued payslips from the database
   useEffect(() => {
-    const initialSalaryMap = {};
-    defaultMembers.forEach((m) => {
-      const defaultBase = m.role === "Growth" ? 65000 : 50000;
-      const defaultAllowances = 5000;
-      const defaultHra = Math.round(defaultBase * 0.4);
-      initialSalaryMap[m.id] = {
-        baseSalary: defaultBase,
-        gross: defaultBase + defaultHra + defaultAllowances,
-        allowances: defaultAllowances,
-        pfPercent: 12,
-        taxPercent: 5
-      };
-    });
-    setEditableSalaries(initialSalaryMap);
-  }, [defaultMembers]);
+    axios
+      .get(`${API_URL}/admin/payroll`, { ...authHeaders(), params: { month } })
+      .then((res) => setMembers(res.data.members))
+      .catch((err) => setNotice({ type: "error", text: err.response?.data?.message || "Failed to load payroll" }));
+  }, [authHeaders, month]);
 
-  // Dynamic Salary Calculations & Structured Data
-  const salaryData = useMemo(() => {
-    return defaultMembers.map((member) => {
-      const customConfig = editableSalaries[member.id] || {
-        baseSalary: member.role === "Growth" ? 65000 : 50000,
-        gross: 96000,
-        allowances: 5000,
-        pfPercent: 12,
-        taxPercent: 5
-      };
+  useEffect(() => {
+    axios.get(`${API_URL}/departments`).then((res) => setDepartments(res.data));
+  }, []);
 
-      const baseSalary = Number(customConfig.baseSalary) || 0;
-      const allowances = Number(customConfig.allowances) || 0;
-      const gross = Number(customConfig.gross) || (baseSalary + Math.round(baseSalary * 0.4) + allowances);
-      const pfPercent = Number(customConfig.pfPercent) || 0;
-      const taxPercent = Number(customConfig.taxPercent) || 0;
+  const getStatus = (member) => (!member.salarySet ? "No salary" : member.payslip ? "Issued" : "Not issued");
 
-      const hra = Math.round(baseSalary * 0.4);
-      const pfDeduction = Math.round((baseSalary * pfPercent) / 100);
-      const taxDeduction = Math.round((gross * taxPercent) / 100);
-      const totalDeductions = pfDeduction + taxDeduction;
-      const netPaid = gross - totalDeductions;
-
-      return {
-        ...member,
-        baseSalary,
-        hra,
-        allowances,
-        gross,
-        pfPercent,
-        taxPercent,
-        pfDeduction,
-        taxDeduction,
-        totalDeductions,
-        netPaid,
-        status: processSuccess ? "Processed" : "Paid"
-      };
-    });
-  }, [defaultMembers, editableSalaries, processSuccess]);
-
-  // Edit Handlers
+  // Edit Handlers (Gross = Base + 40% HRA + Allowances)
   const startEditing = (member) => {
+    const source = member.salarySet ? member : { ...member, ...DEFAULT_SALARY };
     setEditingId(member.id);
     setTempEditValues({
-      baseSalary: member.baseSalary,
-      gross: member.gross,
-      allowances: member.allowances,
-      pfPercent: member.pfPercent,
-      taxPercent: member.taxPercent
+      baseSalary: source.baseSalary,
+      allowances: source.allowances,
+      gross: source.baseSalary + Math.round(source.baseSalary * 0.4) + source.allowances,
+      pfPercent: source.pfPercent,
+      taxPercent: source.taxPercent
     });
   };
 
@@ -1101,32 +1063,46 @@ export default function Payroll() {
     const grossVal = Number(newGross) || 0;
     const allowances = Number(tempEditValues.allowances) || 0;
     const calculatedBase = Math.max(0, Math.round((grossVal - allowances) / 1.4));
-
-    setTempEditValues((prev) => ({
-      ...prev,
-      gross: newGross,
-      baseSalary: calculatedBase
-    }));
+    setTempEditValues((prev) => ({ ...prev, gross: newGross, baseSalary: calculatedBase }));
   };
 
   const handleBaseChange = (newBase) => {
     const baseVal = Number(newBase) || 0;
     const allowances = Number(tempEditValues.allowances) || 0;
-    const calculatedGross = baseVal + Math.round(baseVal * 0.4) + allowances;
-
     setTempEditValues((prev) => ({
       ...prev,
       baseSalary: newBase,
-      gross: calculatedGross
+      gross: baseVal + Math.round(baseVal * 0.4) + allowances
     }));
   };
 
-  const handleSaveEdit = (id) => {
-    setEditableSalaries((prev) => ({
+  const handleAllowancesChange = (newAllowances) => {
+    const baseVal = Number(tempEditValues.baseSalary) || 0;
+    setTempEditValues((prev) => ({
       ...prev,
-      [id]: { ...tempEditValues }
+      allowances: newAllowances,
+      gross: baseVal + Math.round(baseVal * 0.4) + (Number(newAllowances) || 0)
     }));
-    setEditingId(null);
+  };
+
+  const handleSaveEdit = async (id) => {
+    try {
+      const res = await axios.put(
+        `${API_URL}/admin/payroll/${id}/salary`,
+        {
+          baseSalary: tempEditValues.baseSalary,
+          allowances: tempEditValues.allowances,
+          pfPercent: tempEditValues.pfPercent,
+          taxPercent: tempEditValues.taxPercent
+        },
+        authHeaders()
+      );
+      setMembers((prev) => prev.map((m) => (String(m.id) === String(id) ? { ...res.data, payslip: m.payslip } : m)));
+      setEditingId(null);
+      setNotice(null);
+    } catch (err) {
+      setNotice({ type: "error", text: err.response?.data?.message || "Failed to save salary" });
+    }
   };
 
   const handleCancelEdit = () => {
@@ -1135,62 +1111,84 @@ export default function Payroll() {
   };
 
   // Filters Logic
-  const filteredData = useMemo(() => {
-    return salaryData.filter((member) => {
-      const matchesSearch =
-        member.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        String(member.id).includes(searchTerm);
-      const matchesRole = selectedRole === "All" || member.role === selectedRole;
-      return matchesSearch && matchesRole;
-    });
-  }, [salaryData, searchTerm, selectedRole]);
+  const filteredData = useMemo(
+    () =>
+      members.filter((member) => {
+        const matchesSearch = member.name?.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesDept = selectedDept === "All" || member.department === selectedDept;
+        return matchesSearch && matchesDept;
+      }),
+    [members, searchTerm, selectedDept]
+  );
 
-  // Overall Stats
+  // Overall Stats (members with a salary set)
   const stats = useMemo(() => {
-    const totalPayout = salaryData.reduce((acc, curr) => acc + curr.netPaid, 0);
-    const totalDeductions = salaryData.reduce((acc, curr) => acc + curr.totalDeductions, 0);
+    const paid = members.filter((m) => m.salarySet);
+    const totalPayout = paid.reduce((acc, curr) => acc + curr.netPaid, 0);
+    const totalDeductions = paid.reduce((acc, curr) => acc + curr.totalDeductions, 0);
     return {
       totalPayout,
       totalDeductions,
-      avgSalary: salaryData.length ? Math.round(totalPayout / salaryData.length) : 0,
-      totalCount: salaryData.length
+      avgSalary: paid.length ? Math.round(totalPayout / paid.length) : 0,
+      totalCount: members.length,
+      issuedCount: members.filter((m) => m.payslip).length,
+      missingSalary: members.length - paid.length
     };
-  }, [salaryData]);
+  }, [members]);
 
-  // Processing Handler
-  const handleProcessRun = () => {
+  // Issue payslips for the selected month
+  const handleProcessRun = async () => {
     setIsProcessing(true);
-    setTimeout(() => {
-      setIsProcessing(false);
-      setProcessSuccess(true);
-      setTimeout(() => setProcessSuccess(false), 4000);
-    }, 1500);
+    try {
+      const res = await axios.post(`${API_URL}/admin/payroll/run`, { month }, authHeaders());
+      const reload = await axios.get(`${API_URL}/admin/payroll`, { ...authHeaders(), params: { month } });
+      setMembers(reload.data.members);
+      setNotice({
+        type: "success",
+        text:
+          `Payslips for ${monthLabel(month)} issued to ${res.data.issued} member(s). They can view them in their Payslips page.` +
+          (res.data.skipped ? ` ${res.data.skipped} skipped (no salary set).` : "")
+      });
+    } catch (err) {
+      setNotice({ type: "error", text: err.response?.data?.message || "Failed to run payroll" });
+    }
+    setIsProcessing(false);
   };
 
   // CSV Export
   const handleExportCSV = () => {
-    const headers = ["ID,Name,Role,Base Salary,HRA,Allowances,Gross CTC,PF Deduction,TDS,Total Deductions,Net Paid,Status\n"];
+    const headers = ["Name,Department,Base Salary,HRA,Allowances,Gross,PF Deduction,TDS,Total Deductions,Net Paid,Status\n"];
     const rows = filteredData.map(
       (m) =>
-        `${m.id},"${m.name}",${m.role},${m.baseSalary},${m.hra},${m.allowances},${m.gross},${m.pfDeduction},${m.taxDeduction},${m.totalDeductions},${m.netPaid},${m.status}`
+        `"${m.name}",${m.department || ""},${m.baseSalary},${m.hra},${m.allowances},${m.gross},${m.pfDeduction},${m.taxDeduction},${m.totalDeductions},${m.netPaid},${getStatus(m)}`
     );
     const blob = new Blob([headers.concat(rows.join("\n"))], { type: "text/csv" });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `Payroll_Report_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `Payroll_${month}.csv`;
     a.click();
   };
 
   return (
+    <div className="payroll-scope">
     <div className="payroll-page">
       {/* HEADER SECTION */}
       <header className="page-header">
         <div className="header-lhs">
           <h1>Payroll Management</h1>
-          <p>Automated salary disbursements, tax compliance, and dynamic payslips.</p>
+          <p>Set each member's salary, then run payroll to issue payslips they can see in their account.</p>
         </div>
         <div className="header-actions">
+          <div className="month-switcher">
+            <button className="secondary-btn icon-only-btn" onClick={() => setMonth(shiftMonth(month, -1))} title="Previous month">
+              <ChevronLeft size={16} />
+            </button>
+            <span>{monthLabel(month)}</span>
+            <button className="secondary-btn icon-only-btn" onClick={() => setMonth(shiftMonth(month, 1))} title="Next month">
+              <ChevronRight size={16} />
+            </button>
+          </div>
           <button className="secondary-btn" onClick={handleExportCSV}>
             <Download size={16} /> Export CSV
           </button>
@@ -1200,19 +1198,15 @@ export default function Payroll() {
             disabled={isProcessing}
           >
             <IndianRupee size={18} />
-            {isProcessing ? "Processing..." : "Process Run"}
-          </button>
-          <button className="secondary-btn icon-only-btn" title="Payroll Settings">
-            <Settings size={18} />
+            {isProcessing ? "Processing..." : `Run Payroll · ${monthLabel(month)}`}
           </button>
         </div>
       </header>
 
-      {/* SUCCESS TOAST */}
-      {processSuccess && (
-        <div className="success-banner">
-          <CheckCircle2 size={18} />
-          <span>Payroll run processed successfully! Notifications sent to all members.</span>
+      {notice && (
+        <div className={notice.type === "success" ? "success-banner" : "payroll-error-banner"}>
+          {notice.type === "success" && <CheckCircle2 size={18} />}
+          <span>{notice.text}</span>
         </div>
       )}
 
@@ -1228,8 +1222,8 @@ export default function Payroll() {
         <div className="stat-card">
           <div className="stat-icon purple"><Users size={20} /></div>
           <div>
-            <span className="stat-label">Total Employees</span>
-            <h3 className="stat-value">{stats.totalCount} Members</h3>
+            <span className="stat-label">Payslips Issued</span>
+            <h3 className="stat-value">{stats.issuedCount} / {stats.totalCount}</h3>
           </div>
         </div>
         <div className="stat-card">
@@ -1257,21 +1251,17 @@ export default function Payroll() {
               <Search size={16} className="search-icon" />
               <input
                 type="text"
-                placeholder="Search employee by name or UID..."
+                placeholder="Search employee by name..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
             <div className="filter-group">
-              <select
-                value={selectedRole}
-                onChange={(e) => setSelectedRole(e.target.value)}
-                className="role-select"
-              >
+              <select value={selectedDept} onChange={(e) => setSelectedDept(e.target.value)} className="role-select">
                 <option value="All">All Departments</option>
-                <option value="Growth">Growth</option>
-                <option value="Engineering">Engineering</option>
-                <option value="Design">Design</option>
+                {departments.map((dept) => (
+                  <option key={dept} value={dept}>{dept}</option>
+                ))}
               </select>
             </div>
           </div>
@@ -1283,7 +1273,7 @@ export default function Payroll() {
                 <tr>
                   <th>Employee</th>
                   <th>Base Pay & Allowances</th>
-                  <th>Gross CTC</th>
+                  <th>Gross</th>
                   <th>Deductions (PF / TDS)</th>
                   <th>Net Payable</th>
                   <th>Status</th>
@@ -1292,22 +1282,19 @@ export default function Payroll() {
               </thead>
               <tbody>
                 {filteredData.length > 0 ? (
-                  filteredData.map((member, index) => {
+                  filteredData.map((member) => {
                     const isEditing = editingId === member.id;
+                    const status = getStatus(member);
 
                     return (
-                      <tr key={member.id || index}>
+                      <tr key={member.id}>
                         {/* Member Details */}
                         <td>
                           <div className="member-cell">
-                            <div className="avatar-small">
-                              {member.name ? member.name.charAt(0).toUpperCase() : "U"}
-                            </div>
+                            <div className="avatar-small">{member.name.charAt(0).toUpperCase()}</div>
                             <div>
                               <span className="member-name">{member.name}</span>
-                              <span className="member-id">
-                                UID: {String(member.id || index + 1).padStart(4, "0")}
-                              </span>
+                              <span className="member-id">{[member.department, member.jobTitle].filter(Boolean).join(" · ")}</span>
                             </div>
                           </div>
                         </td>
@@ -1331,27 +1318,27 @@ export default function Payroll() {
                                   type="number"
                                   className="edit-input"
                                   value={tempEditValues.allowances}
-                                  onChange={(e) =>
-                                    setTempEditValues({ ...tempEditValues, allowances: e.target.value })
-                                  }
+                                  onChange={(e) => handleAllowancesChange(e.target.value)}
                                 />
                               </div>
                             </div>
-                          ) : (
+                          ) : member.salarySet ? (
                             <div>
-                              <div>Base: ₹ {member.baseSalary?.toLocaleString("en-IN")}</div>
+                              <div>Base: ₹ {member.baseSalary.toLocaleString("en-IN")}</div>
                               <small style={{ color: "#64748b" }}>
-                                Extra: ₹ {member.allowances?.toLocaleString("en-IN")}
+                                Extra: ₹ {member.allowances.toLocaleString("en-IN")}
                               </small>
                             </div>
+                          ) : (
+                            <small style={{ color: "#94a3b8" }}>Not set</small>
                           )}
                         </td>
 
-                        {/* Gross CTC */}
+                        {/* Gross */}
                         <td>
                           {isEditing ? (
                             <div>
-                              <small>Gross CTC:</small>
+                              <small>Gross:</small>
                               <input
                                 type="number"
                                 className="edit-input bold-input"
@@ -1360,7 +1347,7 @@ export default function Payroll() {
                               />
                             </div>
                           ) : (
-                            <strong>₹ {member.gross?.toLocaleString("en-IN")}</strong>
+                            <strong>{member.salarySet ? `₹ ${member.gross.toLocaleString("en-IN")}` : "—"}</strong>
                           )}
                         </td>
 
@@ -1374,9 +1361,7 @@ export default function Payroll() {
                                   type="number"
                                   className="edit-input mini-input"
                                   value={tempEditValues.pfPercent}
-                                  onChange={(e) =>
-                                    setTempEditValues({ ...tempEditValues, pfPercent: e.target.value })
-                                  }
+                                  onChange={(e) => setTempEditValues({ ...tempEditValues, pfPercent: e.target.value })}
                                 />
                               </div>
                               <div>
@@ -1385,38 +1370,34 @@ export default function Payroll() {
                                   type="number"
                                   className="edit-input mini-input"
                                   value={tempEditValues.taxPercent}
-                                  onChange={(e) =>
-                                    setTempEditValues({ ...tempEditValues, taxPercent: e.target.value })
-                                  }
+                                  onChange={(e) => setTempEditValues({ ...tempEditValues, taxPercent: e.target.value })}
                                 />
                               </div>
                             </div>
-                          ) : (
+                          ) : member.salarySet ? (
                             <div>
-                              <span className="deduction-text">
-                                - ₹ {member.totalDeductions?.toLocaleString("en-IN")}
-                              </span>
+                              <span className="deduction-text">- ₹ {member.totalDeductions.toLocaleString("en-IN")}</span>
                               <div>
                                 <small style={{ color: "#94a3b8" }}>
                                   ({member.pfPercent}% PF, {member.taxPercent}% Tax)
                                 </small>
                               </div>
                             </div>
+                          ) : (
+                            "—"
                           )}
                         </td>
 
                         {/* Net Payable */}
                         <td>
                           <strong className="net-paid">
-                            ₹ {member.netPaid?.toLocaleString("en-IN")}
+                            {member.salarySet ? `₹ ${member.netPaid.toLocaleString("en-IN")}` : "—"}
                           </strong>
                         </td>
 
                         {/* Status */}
                         <td>
-                          <span className={`status-badge ${member.status}`}>
-                            {member.status}
-                          </span>
+                          <span className={`status-badge ${status.replace(" ", "-")}`}>{status}</span>
                         </td>
 
                         {/* Action Buttons */}
@@ -1426,7 +1407,7 @@ export default function Payroll() {
                               <>
                                 <button
                                   className="secondary-btn icon-only-btn btn-success"
-                                  title="Save Changes"
+                                  title="Save Salary"
                                   onClick={() => handleSaveEdit(member.id)}
                                 >
                                   <Check size={14} />
@@ -1443,15 +1424,16 @@ export default function Payroll() {
                               <>
                                 <button
                                   className="secondary-btn icon-only-btn action-btn"
-                                  title="Edit Salary & Gross CTC"
+                                  title={member.salarySet ? "Edit Salary" : "Set Salary"}
                                   onClick={() => startEditing(member)}
                                 >
                                   <Edit3 size={15} />
                                 </button>
                                 <button
                                   className="secondary-btn icon-only-btn action-btn"
-                                  title="View Payslip"
+                                  title={member.payslip ? "View Issued Payslip" : "Preview Payslip"}
                                   onClick={() => setSelectedPayslip(member)}
+                                  disabled={!member.salarySet && !member.payslip}
                                 >
                                   <FileText size={15} />
                                 </button>
@@ -1465,7 +1447,9 @@ export default function Payroll() {
                 ) : (
                   <tr>
                     <td colSpan="7" className="no-data-cell">
-                      No matching employee payroll records found.
+                      {members.length === 0
+                        ? "No staff yet. Add members in Team & roles first."
+                        : "No matching employee payroll records found."}
                     </td>
                   </tr>
                 )}
@@ -1479,117 +1463,32 @@ export default function Payroll() {
           <div className="summary-card">
             <div className="card-header">
               <Banknote size={18} className="card-icon" />
-              <h4>Next Scheduled Run</h4>
+              <h4>{monthLabel(month)} Payout</h4>
             </div>
             <div className="card-body">
               <span className="amount">₹ {stats.totalPayout.toLocaleString("en-IN")}</span>
-              <span className="date">31 Aug 2026</span>
-              <div className="cycle-badge">Auto-Debit Enabled</div>
+              <span className="date">
+                {stats.issuedCount} of {stats.totalCount} payslips issued
+              </span>
+              {stats.missingSalary > 0 && (
+                <div className="cycle-badge">{stats.missingSalary} member(s) without a salary</div>
+              )}
             </div>
-          </div>
-
-          <div className="summary-card compliance-card">
-            <h4>Tax & Compliance</h4>
-            <ul>
-              <li><span>PF Submission:</span> <strong className="green-txt">Compliant</strong></li>
-              <li><span>TDS Deduction:</span> <strong className="green-txt">Filed</strong></li>
-              <li><span>Form 16 Generation:</span> <strong>Automated</strong></li>
-            </ul>
           </div>
         </aside>
       </div>
 
-      {/* PAYSLIP MODAL POPUP */}
+      {/* PAYSLIP MODAL POPUP: issued payslip, or a preview from the current salary */}
       {selectedPayslip && (
-        <div className="modal-overlay" onClick={() => setSelectedPayslip(null)}>
-          <div className="modal-container" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <div className="brand-badge">LaunchOS HR</div>
-              <button className="close-btn" onClick={() => setSelectedPayslip(null)}>
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="payslip-content">
-              <div className="payslip-top">
-                <h2>PAYSLIP RECEIPT</h2>
-                <div className="payslip-month">August 2026</div>
-              </div>
-
-              <div className="employee-info-grid">
-                <div>
-                  <span className="label">Employee Name</span>
-                  <strong>{selectedPayslip.name}</strong>
-                </div>
-                <div>
-                  <span className="label">Department / Role</span>
-                  <strong>{selectedPayslip.role}</strong>
-                </div>
-                <div>
-                  <span className="label">Employee ID</span>
-                  <strong>UID-{String(selectedPayslip.id).padStart(4, "0")}</strong>
-                </div>
-                <div>
-                  <span className="label">Email Address</span>
-                  <strong>{selectedPayslip.email || "N/A"}</strong>
-                </div>
-              </div>
-
-              <div className="breakdown-table">
-                <div className="breakdown-col">
-                  <h4>Earnings</h4>
-                  <div className="breakdown-row">
-                    <span>Base Salary</span>
-                    <span>₹ {selectedPayslip.baseSalary?.toLocaleString("en-IN")}</span>
-                  </div>
-                  <div className="breakdown-row">
-                    <span>HRA (40%)</span>
-                    <span>₹ {selectedPayslip.hra?.toLocaleString("en-IN")}</span>
-                  </div>
-                  <div className="breakdown-row">
-                    <span>Allowances</span>
-                    <span>₹ {selectedPayslip.allowances?.toLocaleString("en-IN")}</span>
-                  </div>
-                  <div className="breakdown-row total">
-                    <span>Gross Salary</span>
-                    <span>₹ {selectedPayslip.gross?.toLocaleString("en-IN")}</span>
-                  </div>
-                </div>
-
-                <div className="breakdown-col">
-                  <h4>Deductions</h4>
-                  <div className="breakdown-row">
-                    <span>PF ({selectedPayslip.pfPercent}%)</span>
-                    <span>₹ {selectedPayslip.pfDeduction?.toLocaleString("en-IN")}</span>
-                  </div>
-                  <div className="breakdown-row">
-                    <span>TDS ({selectedPayslip.taxPercent}%)</span>
-                    <span>₹ {selectedPayslip.taxDeduction?.toLocaleString("en-IN")}</span>
-                  </div>
-                  <div className="breakdown-row total">
-                    <span>Total Deductions</span>
-                    <span>₹ {selectedPayslip.totalDeductions?.toLocaleString("en-IN")}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="net-payable-box">
-                <span>NET AMOUNT TRANSFERRING</span>
-                <h3>₹ {selectedPayslip.netPaid?.toLocaleString("en-IN")}</h3>
-              </div>
-            </div>
-
-            <div className="modal-footer">
-              <button className="secondary-btn" onClick={() => window.print()}>
-                <Printer size={16} /> Print Payslip
-              </button>
-              <button className="primary-btn" onClick={() => setSelectedPayslip(null)}>
-                Done
-              </button>
-            </div>
-          </div>
-        </div>
+        <PayslipModal
+          payslip={selectedPayslip.payslip || selectedPayslip}
+          month={month}
+          companyName={currentUser?.organizationName}
+          preview={!selectedPayslip.payslip}
+          onClose={() => setSelectedPayslip(null)}
+        />
       )}
+    </div>
     </div>
   );
 }

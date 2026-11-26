@@ -1643,100 +1643,144 @@
 
 
 import { useState, useContext, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
+import axios from "axios";
 import "../styles/huddle.css";
-import { TeamContext } from "../context/TeamContext";
+import { AuthContext } from "../context/AuthContext";
+import { API_URL } from "../config";
+
+
+const participantLabel = (meet) =>
+  meet.allTeam ? "All Team" : meet.participants.map((p) => p.name).join(", ");
 
 export default function Huddle() {
-  const { members = [] } = useContext(TeamContext) || {};
+  const { currentUser, authHeaders } = useContext(AuthContext);
+  // Admins schedule meetings; staff see the ones they're invited to
+  const isStaff = currentUser?.role === "staff";
 
+  const [searchParams, setSearchParams] = useSearchParams();
+  // Result of the "Connect Google" round trip (?google=connected|cancelled|error)
+  const [googleResult] = useState(() => searchParams.get("google"));
+
+  const [members, setMembers] = useState([]);
   const [meetLink, setMeetLink] = useState("");
   const [meetingStarted, setMeetingStarted] = useState(false);
-  const [showSchedule, setShowSchedule] = useState(false);
+  const [showSchedule, setShowSchedule] = useState(() => Boolean(googleResult));
+  const [error, setError] = useState("");
+  // 🎥 Company's Google connection for automatic Meet links
+  const [google, setGoogle] = useState({ configured: false, connected: false, email: null });
+  const [sending, setSending] = useState(false);
 
   // Schedule states
   const [title, setTitle] = useState("");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [repeat, setRepeat] = useState("Once");
+  const [scheduleLink, setScheduleLink] = useState("");
 
   // Participants
   const [selectedParticipants, setSelectedParticipants] = useState([]);
 
-  // Reliable Instant Google Meet URL Generator
-  // Uses Google's official new meeting allocation endpoint to prevent "Check your meeting code" errors
+  // Opens a fresh Google Meet room (a different room for every person who clicks it)
   const getInstantMeetUrl = () => "https://meet.google.com/new";
 
-  // Mock initial meetings with valid instant/landing endpoints
-  const defaultMeetings = [
-    {
-      id: 1,
-      title: "Web dev session",
-      participants: "Maya Sengar, Ishita Bhatt",
-      meetLink: "https://meet.google.com/new",
-      time: "00:20",
-      date: "2026-08-21",
-      frequency: "Once",
-      theme: "theme-purple",
-      iconType: "code",
-    },
-    {
-      id: 2,
-      title: "Introductory session",
-      participants: "Jagat Pratap, Nitin Singhania, Adit Sharma, Deepak Singh",
-      meetLink: "https://meet.google.com/new",
-      time: "20:15",
-      date: "2026-08-14",
-      frequency: "Once",
-      theme: "theme-green",
-      iconType: "group",
-    },
-    {
-      id: 3,
-      title: "Induction Session",
-      participants: "Maya Sengar, Shruti Singh, Jagat Pratap, Deepak Singh",
-      meetLink: "https://meet.google.com/new",
-      time: "10:30",
-      date: "2026-07-14",
-      frequency: "Once",
-      theme: "theme-blue",
-      iconType: "user",
-    },
-  ];
+  // 📅 Meetings stored in the database
+  const [localMeetings, setLocalMeetings] = useState([]);
 
-  // 📅 Live state for upcoming meetings
-  const [localMeetings, setLocalMeetings] = useState(() => {
-    try {
-      const saved = localStorage.getItem("launchos_meetings");
-      return saved && JSON.parse(saved).length > 0
-        ? JSON.parse(saved)
-        : defaultMeetings;
-    } catch (e) {
-      return defaultMeetings;
-    }
-  });
-
-  // 📡 Real-time Sync Pipeline
   useEffect(() => {
-    const syncMeetingsStream = () => {
-      const saved = localStorage.getItem("launchos_meetings");
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          setLocalMeetings(parsed.length > 0 ? parsed : defaultMeetings);
-        } catch (e) {
-          setLocalMeetings(defaultMeetings);
-        }
-      }
-    };
+    axios
+      .get(`${API_URL}/meetings`, authHeaders())
+      .then((res) => setLocalMeetings(res.data))
+      .catch((err) => setError(err.response?.data?.message || "Failed to load meetings"));
 
-    window.addEventListener("storage", syncMeetingsStream);
-    const livePoll = setInterval(syncMeetingsStream, 1000);
+    if (!isStaff) {
+      axios
+        .get(`${API_URL}/admin/staff`, authHeaders())
+        .then((res) => setMembers(res.data))
+        .catch((err) => setError(err.response?.data?.message || "Failed to load team members"));
 
-    return () => {
-      window.removeEventListener("storage", syncMeetingsStream);
-      clearInterval(livePoll);
-    };
-  }, []);
+      axios
+        .get(`${API_URL}/google/status`, authHeaders())
+        .then((res) => setGoogle(res.data))
+        .catch(() => {});
+    }
+  }, [authHeaders, isStaff]);
+
+  // Drop ?google=... from the address bar once it has been read
+  useEffect(() => {
+    if (searchParams.has("google")) setSearchParams({}, { replace: true });
+  }, [searchParams, setSearchParams]);
+
+  const connectGoogle = async () => {
+    try {
+      const res = await axios.get(`${API_URL}/google/auth-url`, {
+        ...authHeaders(),
+        params: { returnTo: window.location.origin },
+      });
+      window.location.href = res.data.url;
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to start Google connection");
+    }
+  };
+
+  const disconnectGoogle = async () => {
+    try {
+      await axios.post(`${API_URL}/google/disconnect`, {}, authHeaders());
+      setGoogle((prev) => ({ ...prev, connected: false, email: null }));
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to disconnect Google");
+    }
+  };
+
+  // ✏️ Admin: editing an existing meeting reuses the schedule form
+  const [editingId, setEditingId] = useState(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [showPast, setShowPast] = useState(false);
+
+  const resetScheduleForm = () => {
+    setEditingId(null);
+    setTitle("");
+    setDate("");
+    setTime("");
+    setRepeat("Once");
+    setScheduleLink("");
+    setSelectedParticipants([]);
+  };
+
+  const startEditMeeting = (meet) => {
+    setEditingId(meet.id);
+    setTitle(meet.title);
+    setDate(meet.date);
+    setTime(meet.time);
+    setRepeat(meet.frequency || "Once");
+    setScheduleLink(meet.meetLink || "");
+    setSelectedParticipants(meet.allTeam ? [] : meet.participants);
+    setShowSchedule(true);
+  };
+
+  const handleDeleteMeeting = async (id) => {
+    try {
+      await axios.delete(`${API_URL}/meetings/${id}`, authHeaders());
+      setLocalMeetings((prev) => prev.filter((m) => m.id !== id));
+      setError("");
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to delete meeting");
+    }
+    setConfirmDeleteId(null);
+  };
+
+  // Upcoming by their next occurrence; finished one-off meetings listed separately
+  const upcomingMeetings = localMeetings
+    .filter((m) => !m.isPast)
+    .sort((a, b) => `${a.nextDate} ${a.time}`.localeCompare(`${b.nextDate} ${b.time}`));
+  const pastMeetings = localMeetings
+    .filter((m) => m.isPast)
+    .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+
+  const formatMeetingDate = (dateStr) => {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  };
 
   // 🎥 Centralized Meeting Joiner (Navigates cleanly to Cam/Mic Preview Screen)
   const handleJoinMeeting = (link) => {
@@ -1758,54 +1802,44 @@ export default function Huddle() {
   };
 
   // 📩 SEND INVITE
-  const handleSendInvite = () => {
+  const handleSendInvite = async () => {
     if (!title.trim() || !date || !time) {
       alert("Please fill all required fields (Title, Date, and Time)!");
       return;
     }
 
-    const participantNames =
-      selectedParticipants.length > 0
-        ? selectedParticipants.map((p) => p.name).join(", ")
-        : "All Team";
-
-    const generatedLink = getInstantMeetUrl();
-
-    const themes = ["theme-purple", "theme-green", "theme-blue"];
-    const randomTheme = themes[Math.floor(Math.random() * themes.length)];
-
-    const newMeetingData = {
-      id: Date.now(),
+    setSending(true);
+    const payload = {
       title: title.trim(),
       date,
       time,
       frequency: repeat,
-      participants: participantNames,
-      meetLink: generatedLink,
-      createdAt: new Date().getTime(),
-      theme: randomTheme,
-      iconType: "group",
+      participantIds: selectedParticipants.map((p) => p.id),
+      meetLink: scheduleLink,
     };
 
-    let existingMeets = [];
     try {
-      const saved = localStorage.getItem("launchos_meetings");
-      existingMeets = saved ? JSON.parse(saved) : defaultMeetings;
-    } catch (e) {
-      existingMeets = defaultMeetings;
+      if (editingId) {
+        const res = await axios.put(`${API_URL}/meetings/${editingId}`, payload, authHeaders());
+        setLocalMeetings((prev) => prev.map((m) => (m.id === editingId ? res.data : m)));
+      } else {
+        const res = await axios.post(`${API_URL}/meetings`, payload, authHeaders());
+        setLocalMeetings((prev) => [...prev, res.data]);
+
+        alert(
+          `Invite Sent!\nParticipants: ${participantLabel(res.data)}` +
+            (res.data.meetLink ? `\nMeeting Link: ${res.data.meetLink}` : "")
+        );
+      }
+      setError("");
+    } catch (err) {
+      alert(err.response?.data?.message || "Failed to save meeting");
+      setSending(false);
+      return;
     }
 
-    const updatedMeetsList = [newMeetingData, ...existingMeets];
-    localStorage.setItem("launchos_meetings", JSON.stringify(updatedMeetsList));
-    setLocalMeetings(updatedMeetsList);
-
-    alert(`Invite Sent!\nMeeting Link: ${generatedLink}`);
-
-    setTitle("");
-    setDate("");
-    setTime("");
-    setRepeat("Once");
-    setSelectedParticipants([]);
+    setSending(false);
+    resetScheduleForm();
     setShowSchedule(false);
   };
 
@@ -1824,7 +1858,11 @@ export default function Huddle() {
           <div className="header-icon-box">📅</div>
           <div>
             <h1>{showSchedule ? "Schedule Meeting" : "Daily Huddle"}</h1>
-            <p>Stay connected with your team. Join or schedule daily huddles seamlessly.</p>
+            <p>
+              {isStaff
+                ? "Meetings your admin has invited you to. Join them from here."
+                : "Stay connected with your team. Join or schedule daily huddles seamlessly."}
+            </p>
           </div>
         </div>
 
@@ -1835,24 +1873,32 @@ export default function Huddle() {
                 Start Huddle
               </button>
 
-              <button className="btn primary" onClick={() => setShowSchedule(true)}>
-                Schedule
-              </button>
+              {!isStaff && (
+                <button className="btn primary" onClick={() => setShowSchedule(true)}>
+                  Schedule
+                </button>
+              )}
             </>
           ) : (
-            <button className="btn" onClick={() => setShowSchedule(false)}>
+            <button className="btn" onClick={() => { resetScheduleForm(); setShowSchedule(false); }}>
               ← Back
             </button>
           )}
         </div>
       </div>
 
+      {error && (
+        <p style={{ margin: "0 0 16px", padding: "10px 12px", background: "#fef2f2", color: "#b91c1c", borderRadius: "8px", fontSize: "13px" }}>
+          {error}
+        </p>
+      )}
+
       {/* SCHEDULE UI */}
       {showSchedule ? (
         <div className="card">
           <div className="card-header-title">
             <span className="icon-purple">📅</span>
-            <h3>Set Up New Meeting</h3>
+            <h3>{editingId ? "Edit Meeting" : "Set Up New Meeting"}</h3>
           </div>
 
           <input
@@ -1914,7 +1960,7 @@ export default function Huddle() {
               {members &&
                 members.map((m) => (
                   <option key={m.id} value={m.email}>
-                    {m.name} ({m.role}) - {m.email}
+                    {m.name} ({m.jobTitle || m.department}) - {m.email}
                   </option>
                 ))}
             </select>
@@ -1938,11 +1984,67 @@ export default function Huddle() {
                 </div>
               ))}
             </div>
+            {selectedParticipants.length === 0 && (
+              <p className="huddle-hint">No one picked = the whole team is invited.</p>
+            )}
           </div>
 
+          {/* 🎥 GOOGLE MEET CONNECTION */}
+          <div className={`google-meet-bar ${google.connected ? "connected" : ""}`}>
+            {google.connected ? (
+              <>
+                <span>
+                  ✅ Google Meet links are created automatically
+                  {google.email && <> using <strong>{google.email}</strong></>}
+                </span>
+                <button type="button" className="google-meet-action" onClick={disconnectGoogle}>
+                  Disconnect
+                </button>
+              </>
+            ) : google.configured ? (
+              <>
+                <span>Connect your Google account once to create a Meet link for every invite automatically.</span>
+                <button type="button" className="google-meet-action primary" onClick={connectGoogle}>
+                  Connect Google
+                </button>
+              </>
+            ) : (
+              <span>
+                Automatic Google Meet links aren't set up on the server yet (add GOOGLE_CLIENT_ID and
+                GOOGLE_CLIENT_SECRET to backend/.env). You can paste a link below meanwhile.
+              </span>
+            )}
+          </div>
+
+          {googleResult === "connected" && google.connected && (
+            <p className="huddle-hint success">Google connected! New invites will get a Meet link automatically.</p>
+          )}
+          {(googleResult === "error" || googleResult === "cancelled") && (
+            <p className="huddle-hint error">
+              {googleResult === "error" ? "Couldn't connect Google. Please try again." : "Google connection was cancelled."}
+            </p>
+          )}
+
+          <input
+            type="text"
+            placeholder={
+              google.connected
+                ? "Leave empty to create a Google Meet link automatically (or paste your own)"
+                : "Google Meet link (create one at meet.google.com and paste it here)"
+            }
+            className="input full-width"
+            value={scheduleLink}
+            onChange={(e) => setScheduleLink(e.target.value)}
+          />
+          {!google.connected && (
+            <p className="huddle-hint">
+              Paste a real meeting link so everyone joins the same call. It can be left empty and shared later.
+            </p>
+          )}
+
           <div className="actions-right">
-            <button className="btn primary" onClick={handleSendInvite}>
-              Send Invite
+            <button className="btn primary" onClick={handleSendInvite} disabled={sending}>
+              {sending ? (google.connected && !scheduleLink.trim() ? "Creating Meet link..." : "Sending...") : editingId ? "Save Changes" : "Send Invite"}
             </button>
           </div>
         </div>
@@ -1986,20 +2088,41 @@ export default function Huddle() {
             </div>
 
             <div className="meetings-list">
-              {localMeetings.length > 0 ? (
-                localMeetings.map((meet, index) => {
-                  const themeClass =
-                    meet.theme ||
-                    (index % 3 === 0
-                      ? "theme-purple"
-                      : index % 3 === 1
-                      ? "theme-green"
-                      : "theme-blue");
+              {upcomingMeetings.length > 0 ? (
+                upcomingMeetings.map((meet) => renderMeeting(meet))
+              ) : (
+                <p className="no-meetings">
+                  {isStaff ? "You have no upcoming meetings." : "No upcoming meetings scheduled yet."}
+                </p>
+              )}
+            </div>
+
+            {pastMeetings.length > 0 && (
+              <>
+                <button className="past-meetings-toggle" onClick={() => setShowPast(!showPast)}>
+                  {showPast ? "Hide" : "Show"} past meetings ({pastMeetings.length})
+                </button>
+                {showPast && (
+                  <div className="meetings-list past">
+                    {pastMeetings.map((meet) => renderMeeting(meet))}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+
+  function renderMeeting(meet) {
+                  const themeClass = meet.theme || "theme-purple";
+                  const recurring = meet.frequency && meet.frequency !== "Once";
 
                   return (
                     <div
-                      key={meet.id || index}
-                      className={`meeting-item ${themeClass}`}
+                      key={meet.id}
+                      className={`meeting-item ${themeClass} ${meet.isPast ? "is-past" : ""}`}
                     >
                       <div className="meeting-left">
                         <div className="meeting-icon-box">
@@ -2013,7 +2136,7 @@ export default function Huddle() {
                         <div className="meeting-details">
                           <h4>{meet.title}</h4>
                           <p className="participants-text">
-                            <span>👥</span> {meet.participants}
+                            <span>👥</span> {participantLabel(meet)}
                           </p>
 
                           {meet.meetLink && (
@@ -2034,28 +2157,42 @@ export default function Huddle() {
                         <span className="badge-time">🕒 {meet.time}</span>
 
                         <div className="meeting-date-text">
-                          📅 {meet.date} ({meet.frequency || "Once"})
+                          📅 {meet.isPast ? formatMeetingDate(meet.date) : formatMeetingDate(meet.nextDate)} (
+                          {meet.frequency || "Once"})
                         </div>
+                        {recurring && !meet.isPast && meet.nextDate !== meet.date && (
+                          <div className="meeting-date-text">Started {formatMeetingDate(meet.date)}</div>
+                        )}
 
-                        <button
-                          className="btn-join-item"
-                          onClick={() => handleJoinMeeting(meet.meetLink)}
-                        >
-                          Join Now →
-                        </button>
+                        {!meet.isPast && (
+                          <button
+                            className="btn-join-item"
+                            onClick={() => handleJoinMeeting(meet.meetLink)}
+                            disabled={!meet.meetLink}
+                            title={meet.meetLink ? "" : "The admin hasn't added a meeting link yet"}
+                          >
+                            {meet.meetLink ? "Join Now →" : "No link yet"}
+                          </button>
+                        )}
+
+                        {!isStaff && (
+                          <div className="meeting-admin-actions">
+                            {confirmDeleteId === meet.id ? (
+                              <>
+                                <span>Delete?</span>
+                                <button className="danger" onClick={() => handleDeleteMeeting(meet.id)}>Yes</button>
+                                <button onClick={() => setConfirmDeleteId(null)}>No</button>
+                              </>
+                            ) : (
+                              <>
+                                <button onClick={() => startEditMeeting(meet)}>✏️ Edit</button>
+                                <button className="danger" onClick={() => setConfirmDeleteId(meet.id)}>🗑️ Delete</button>
+                              </>
+                            )}
+                          </div>
+                        )}
                       </div>
                     </div>
                   );
-                })
-              ) : (
-                <p className="no-meetings">
-                  No upcoming meetings scheduled yet.
-                </p>
-              )}
-            </div>
-          </div>
-        </>
-      )}
-    </div>
-  );
+  }
 }

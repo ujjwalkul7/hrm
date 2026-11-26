@@ -735,6 +735,7 @@
 
 import React, { useState, useRef, useEffect, useContext } from 'react';
 import { useLocation } from 'react-router-dom';
+import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
 import html2pdf from 'html2pdf.js';
 
@@ -770,6 +771,7 @@ import AppraisalEnterprise from '../components/appraisal/AppraisalEnterprise';
 import RelievingFree from '../components/relieving/RelievingFree';
 import RelievingPro from '../components/relieving/RelievingPro';
 import RelievingEnterprise from '../components/relieving/RelievingEnterprise';
+import { API_URL } from "../config";
 
 const TEMPLATE_DATA = [
   { id: 'purple', themeClass: 'card-theme-purple', title: 'Offer Letter', type: 'Generate Layout', category: 'GENERATE CONFIG', desc: 'Full-time & internship variants. Auto-fills name, role, salary, start date.' },
@@ -796,7 +798,7 @@ function CentralLogoWrapper({ children, logoUrl }) {
 }
 
 export default function Templates() {
-  const { currentUser } = useContext(AuthContext);
+  const { currentUser, authHeaders } = useContext(AuthContext);
   const location = useLocation();
 
   const userEmail = currentUser?.email || "default_tenant";
@@ -847,25 +849,20 @@ export default function Templates() {
     setHasCompiled(false);
   };
 
+  // 📄 Record the document for the company (shown on the Dashboard)
   const saveDocumentToStream = (currentStatus) => {
     if (!formData.fullName) return;
 
-    const newDocItem = {
-      title: selectedTemplate?.title || "Document",
-      recipient: formData.fullName || "N/A",
-      type: selectedTemplate?.id === 'purple' ? 'Hiring' : 
-            selectedTemplate?.id === 'indigo' ? 'Internship' : 
-            selectedTemplate?.id === 'pink' ? 'Alumni' : 'Legal',
-      status: currentStatus,
-      timestamp: new Date().getTime()
-    };
-
-    const existingDocs = JSON.parse(localStorage.getItem(`launchos_documents_${userEmail}`) || "[]");
-    const filteredDocs = existingDocs.filter(
-      doc => !(doc.title === newDocItem.title && doc.recipient === newDocItem.recipient)
-    );
-
-    localStorage.setItem(`launchos_documents_${userEmail}`, JSON.stringify([newDocItem, ...filteredDocs]));
+    axios
+      .post(`${API_URL}/admin/documents`, {
+        title: selectedTemplate?.title || "Document",
+        recipient: formData.fullName,
+        type: selectedTemplate?.id === 'purple' ? 'Hiring' :
+              selectedTemplate?.id === 'indigo' ? 'Internship' :
+              selectedTemplate?.id === 'pink' ? 'Alumni' : 'Legal',
+        status: currentStatus
+      }, authHeaders())
+      .catch((err) => console.error("Failed to record document:", err.response?.data?.message || err.message));
   };
 
   const handleCompile = () => {

@@ -120,18 +120,85 @@
 
 
 
-import React, { useState, useContext } from 'react';
+import { useState, useContext } from 'react';
+import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import '../styles/login.css';
+import { API_URL } from "../config";
 
-const Login = ({ onLoginSuccess }) => {
+// 🔀 Two separate portals: company admins vs. their staff
+const PORTAL_COPY = {
+  admin: {
+    title: "Company Admin Login",
+    subtitle: "Manage your company, staff and HR workflows",
+  },
+  staff: {
+    title: "Staff Login",
+    subtitle: "Sign in with the login your company admin gave you",
+  },
+};
+
+const Login = ({ onLoginSuccess, portal = 'admin' }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  
+  // 🔑 Staff "Forgot password" asks their company admin for a new temporary password
+  const [forgotMode, setForgotMode] = useState(false);
+  const [forgotMessage, setForgotMessage] = useState('');
+
   const { loginUser } = useContext(AuthContext);
   const navigate = useNavigate();
+  const copy = PORTAL_COPY[portal];
+
+  const handleForgotSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const res = await axios.post(`${API_URL}/forgot-password`, { email });
+      setForgotMessage(res.data.message);
+    } catch (err) {
+      setForgotMessage(err.response?.data?.message || "Something went wrong. Please try again.");
+    }
+    setLoading(false);
+  };
+
+  if (forgotMode) {
+    return (
+      <div className="login-box animate-fade-in">
+        <h2>Forgot password</h2>
+        <p className="subtitle">
+          Enter your work email. Your company admin will be asked to give you a new temporary password.
+        </p>
+
+        {forgotMessage ? (
+          <p className="auth-info">{forgotMessage}</p>
+        ) : (
+          <form onSubmit={handleForgotSubmit}>
+            <div className="input-group">
+              <label>Email Address</label>
+              <input
+                type="email"
+                placeholder="name@company.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={loading}
+                autoFocus
+                required
+              />
+            </div>
+            <button type="submit" className="btn-primary-auth" disabled={loading}>
+              {loading ? "Sending..." : "Ask admin to reset"}
+            </button>
+          </form>
+        )}
+
+        <p className="auth-footer">
+          <span onClick={() => { setForgotMode(false); setForgotMessage(''); }}>← Back to sign in</span>
+        </p>
+      </div>
+    );
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -141,20 +208,26 @@ const Login = ({ onLoginSuccess }) => {
     }
 
     setLoading(true);
-    const success = await loginUser(email, password);
+    const user = await loginUser(email, password, portal);
     setLoading(false);
 
-    if (success) {
+    if (user) {
       if (onLoginSuccess) onLoginSuccess();
-      navigate('/dashboard'); 
+      if (user.mustChangePassword) navigate('/change-password');
+      else navigate(portal === 'staff' ? '/employee' : '/dashboard');
     }
   };
 
   return (
     <div className="login-box animate-fade-in">
-      <h2>Welcome Back</h2>
-      <p className="subtitle">Enter your credentials to access your console</p>
-      
+      <div className="portal-switch">
+        <NavLink to="/login" className={({ isActive }) => (isActive ? "active" : "")}>Company Admin</NavLink>
+        <NavLink to="/staff-login" className={({ isActive }) => (isActive ? "active" : "")}>Staff</NavLink>
+      </div>
+
+      <h2>{copy.title}</h2>
+      <p className="subtitle">{copy.subtitle}</p>
+
       <form onSubmit={handleSubmit}>
         <div className="input-group">
           <label>Email Address</label>
@@ -184,10 +257,22 @@ const Login = ({ onLoginSuccess }) => {
           {loading ? "Authenticating..." : "Sign In"}
         </button>
       </form>
-      
-      <p className="auth-footer">
-        Don't have an account? <span onClick={() => navigate('/register')}>Create one</span>
-      </p>
+
+      {portal === 'staff' && (
+        <p className="auth-footer" style={{ marginTop: "12px" }}>
+          <span onClick={() => setForgotMode(true)}>Forgot password?</span>
+        </p>
+      )}
+
+      {portal === 'admin' ? (
+        <p className="auth-footer">
+          Don't have an account? <span onClick={() => navigate('/register')}>Create one</span>
+        </p>
+      ) : (
+        <p className="auth-footer">
+          No login yet? Ask your company admin to create one for you.
+        </p>
+      )}
     </div>
   );
 };

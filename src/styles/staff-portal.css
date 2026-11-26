@@ -1,0 +1,433 @@
+/* ─── STAFF PORTAL PAGES (attendance, leave, payslips, profile) ─── */
+.sp-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.sp-grid.even {
+  grid-template-columns: 1fr 1fr;
+}
+
+@media (max-width: 900px) {
+  .sp-grid,
+  .sp-grid.even {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sp-card-title {
+  margin: 0 0 16px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.sp-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.sp-stat {
+  padding: 14px 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.sp-stat span {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.sp-stat strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 22px;
+  color: #0f172a;
+}
+
+.sp-month-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.sp-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.sp-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.sp-table-wrap {
+  overflow-x: auto;
+}
+
+.sp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.sp-table th {
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-align: left;
+  text-transform: uppercase;
+  color: #64748b;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.sp-table td {
+  padding: 10px 12px;
+  color: #0f172a;
+  border-bottom: 1px solid #f1f5f9;
+  white-space: nowrap;
+}
+
+.sp-muted {
+  color: #64748b;
+}
+
+.sp-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.sp-pill.PRESENT,
+.sp-pill.Approved,
+.sp-pill.Issued {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.sp-pill.ABSENT,
+.sp-pill.Rejected {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.sp-pill.HALF_DAY,
+.sp-pill.Pending {
+  color: #b45309;
+  background: #fef3c7;
+}
+
+.sp-pill.LEAVE {
+  color: #4338ca;
+  background: #e0e7ff;
+}
+
+.sp-pill.Cancelled {
+  color: #475569;
+  background: #f1f5f9;
+}
+
+.sp-form select,
+.sp-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-family: inherit;
+  color: #0f172a;
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+.sp-form textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.sp-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.sp-message {
+  margin: 12px 0 0 0;
+  padding: 10px 12px;
+  font-size: 13px;
+  border-radius: 8px;
+}
+
+.sp-message.success {
+  color: #047857;
+  background: #ecfdf5;
+}
+
+.sp-message.error {
+  color: #b91c1c;
+  background: #fef2f2;
+}
+
+.sp-list-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.sp-list-item + .sp-list-item {
+  margin-top: 8px;
+}
+
+.sp-list-item .sp-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.sp-list-item .sp-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.sp-btn {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+  background: #f1f5f9;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.sp-btn:hover {
+  background: #e2e8f0;
+}
+
+.sp-btn.primary {
+  color: #ffffff;
+  background: #4f46e5;
+}
+
+.sp-btn.danger {
+  color: #ffffff;
+  background: #ef4444;
+}
+
+.sp-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.sp-details label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.sp-details span {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+}
+
+.sp-empty {
+  font-size: 14px;
+  color: #64748b;
+}
+
+/* Staff dashboard quick actions */
+.quick-actions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.quick-actions-list a {
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #0f172a;
+  text-decoration: none;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.quick-actions-list a:hover {
+  color: #4f46e5;
+  border-color: #4f46e5;
+}
+
+/* Admin popup for one employee's attendance history */
+.sp-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 40px 16px;
+  overflow-y: auto;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.sp-modal {
+  width: 100%;
+  max-width: 860px;
+  background: #f8fafc;
+  border-radius: 16px;
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+}
+
+/* Leave balance cards */
+.sp-stat small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.sp-stat.exhausted {
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.sp-stat.exhausted strong {
+  color: #b91c1c;
+}
+
+.sp-message.info {
+  color: #3730a3;
+  background: #eef2ff;
+}
+
+/* My interviews */
+.interview-card {
+  padding: 14px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.interview-card + .interview-card {
+  margin-top: 12px;
+}
+
+.interview-card-head .sp-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.interview-card-head .sp-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.interview-result-picker {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 10px 0;
+}
+
+.interview-choice {
+  flex: 1;
+  padding: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.interview-choice.pass.active {
+  color: #15803d;
+  background: #dcfce7;
+  border-color: #16a34a;
+}
+
+.interview-choice.fail.active {
+  color: #b91c1c;
+  background: #fee2e2;
+  border-color: #ef4444;
+}
+
+/* Sidebar notification badge */
+.nav-badge {
+  margin-left: auto;
+  min-width: 18px;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  color: #ffffff;
+  background: #ef4444;
+  border-radius: 999px;
+}
+
+.sp-pill.OFF {
+  color: #475569;
+  background: #f1f5f9;
+}
+
+.interview-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.interview-when {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #3730a3;
+}
+
+.interview-when a {
+  text-decoration: none;
+}

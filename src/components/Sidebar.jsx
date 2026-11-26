@@ -450,10 +450,13 @@
 
 
 
-import { NavLink, useNavigate } from "react-router-dom";
-import { useContext, useState } from "react";
+import { NavLink, useNavigate, useLocation } from "react-router-dom";
+import { useContext, useState, useEffect } from "react";
+import axios from "axios";
 import { AuthContext } from "../context/AuthContext";
 import "../styles/sidebar.css";
+import "../styles/staff-portal.css";
+import { API_URL } from "../config";
 import {
   LayoutDashboard,
   Calendar,
@@ -464,12 +467,39 @@ import {
   Rocket,
   LogOut,
   Clock,       // Attendance icon
-  CreditCard   // Payroll icon
+  CreditCard,  // Payroll icon
+  Palmtree,    // Leave icon
+  UserRound,   // Profile icon
+  Mic          // Interviews icon
 } from "lucide-react";
 
+const NOTIFICATIONS_REFRESH_MS = 60 * 1000;
+
+// Red count next to a link; hidden when zero
+const Badge = ({ count }) => (count > 0 ? <span className="nav-badge">{count}</span> : null);
+
 export default function Sidebar() {
-  const { currentUser, logoutUser } = useContext(AuthContext);
+  const { currentUser, logoutUser, authHeaders } = useContext(AuthContext);
   const navigate = useNavigate();
+  const location = useLocation();
+  const isStaff = ["staff", "member"].includes(currentUser?.role);
+
+  // 🔔 Counts for badges: admin (hiring results, leave requests, password resets), staff (interviews)
+  const [counts, setCounts] = useState({});
+
+  useEffect(() => {
+    if (!currentUser?.token) return;
+    const load = () =>
+      axios
+        .get(`${API_URL}/notifications`, authHeaders())
+        .then((res) => setCounts(res.data))
+        .catch(() => {});
+
+    load();
+    const interval = setInterval(load, NOTIFICATIONS_REFRESH_MS);
+    return () => clearInterval(interval);
+    // Also refresh whenever the page changes (e.g. after reviewing results)
+  }, [currentUser?.token, authHeaders, location.pathname]);
 
   // 🔒 Logout Confirmation State
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
@@ -490,9 +520,68 @@ export default function Sidebar() {
             <Rocket size={18} className="brand-icon" />
             <span className="logo">LaunchOS</span>
           </div>
-          <div className="sub">Acme Startup · 12 members</div>
+          <div className="sub">
+            {currentUser?.organizationName || "Acme Startup"}
+            {isStaff && currentUser?.department ? ` · ${currentUser.department}` : ""}
+          </div>
         </div>
 
+        {isStaff ? (
+          /* 👥 STAFF PORTAL SECTION */
+          <div className="section">
+            <div className="title">MY WORKSPACE</div>
+            <NavLink to="/employee" className={linkClass}>
+              <div className="row">
+                <LayoutDashboard size={16} />
+                <span>My dashboard</span>
+              </div>
+            </NavLink>
+            <NavLink to="/tasks" className={linkClass}>
+              <div className="row">
+                <CheckSquare size={16} />
+                <span>My tasks</span>
+              </div>
+            </NavLink>
+            <NavLink to="/interviews" className={linkClass}>
+              <div className="row">
+                <Mic size={16} />
+                <span>My interviews</span>
+                <Badge count={counts.interviews} />
+              </div>
+            </NavLink>
+            <NavLink to="/huddle" className={linkClass}>
+              <div className="row">
+                <Calendar size={16} />
+                <span>Daily huddle</span>
+              </div>
+            </NavLink>
+            <NavLink to="/my-attendance" className={linkClass}>
+              <div className="row">
+                <Clock size={16} />
+                <span>My attendance</span>
+              </div>
+            </NavLink>
+            <NavLink to="/leave" className={linkClass}>
+              <div className="row">
+                <Palmtree size={16} />
+                <span>Leave requests</span>
+              </div>
+            </NavLink>
+            <NavLink to="/payslips" className={linkClass}>
+              <div className="row">
+                <CreditCard size={16} />
+                <span>Payslips</span>
+              </div>
+            </NavLink>
+            <NavLink to="/profile" className={linkClass}>
+              <div className="row">
+                <UserRound size={16} />
+                <span>My profile</span>
+              </div>
+            </NavLink>
+          </div>
+        ) : (
+        <>
         {/* WORKSPACE SECTION */}
         <div className="section">
           <div className="title">WORKSPACE</div>
@@ -523,13 +612,15 @@ export default function Sidebar() {
             <div className="row">
               <Users size={16} />
               <span>Team & roles</span>
+              <Badge count={counts.passwordResets} />
             </div>
           </NavLink>
-          
+
           <NavLink to="/attendance" className={linkClass}>
             <div className="row">
               <Clock size={16} />
               <span>Attendance</span>
+              <Badge count={counts.pendingLeaves} />
             </div>
           </NavLink>
 
@@ -544,6 +635,7 @@ export default function Sidebar() {
             <div className="row">
               <Briefcase size={16} />
               <span>Hiring pipeline</span>
+              <Badge count={counts.hiringResults} />
             </div>
           </NavLink>
         </div>
@@ -558,6 +650,8 @@ export default function Sidebar() {
             </div>
           </NavLink>
         </div>
+        </>
+        )}
       </div>
 
       {/* 👤 User Profile Footer */}

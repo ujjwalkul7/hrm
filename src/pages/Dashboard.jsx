@@ -5993,9 +5993,11 @@ import React, { useState, useEffect, useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
 import axios from "axios";
 import "../styles/dashboard.css";
+import { API_URL } from "../config";
+
 
 export default function Dashboard() {
-  const { currentUser, logoutUser } = useContext(AuthContext);
+  const { currentUser, logoutUser, authHeaders } = useContext(AuthContext);
 
   // 👑 Superadmin States
   const [companyName, setCompanyName] = useState('');
@@ -6005,14 +6007,16 @@ export default function Dashboard() {
   const [statusMsg, setStatusMsg] = useState('');
   const [companiesList, setCompaniesList] = useState([]);
 
-  // 👥 NORMAL USER DASHBOARD REAL SYSTEM STATES
-  const [teamCount, setTeamCount] = useState(8);
-  const [newTeamMembers, setNewTeamMembers] = useState(2);
-  const [hiringPipeline, setHiringPipeline] = useState({ total: 5, finalRound: 5 });
-  const [docsSentCount, setDocsSentCount] = useState(10);
+  // 👥 COMPANY ADMIN DASHBOARD (all numbers come from /api/admin/dashboard)
+  const [teamCount, setTeamCount] = useState(0);
+  const [newTeamMembers, setNewTeamMembers] = useState(0);
+  const [hiringPipeline, setHiringPipeline] = useState({ total: 0, finalRound: 0 });
+  const [docsSentCount, setDocsSentCount] = useState(0);
+  const [taskStats, setTaskStats] = useState({ open: 0, dueToday: 0, overdue: 0 });
   const [tasks, setTasks] = useState([]);
   const [meetings, setMeetings] = useState([]);
   const [generatedDocs, setGeneratedDocs] = useState([]);
+  const [dashboardError, setDashboardError] = useState("");
 
   // 🔹 State for controlling view expansions
   const [showAllMeetings, setShowAllMeetings] = useState(false);
@@ -6034,7 +6038,7 @@ export default function Dashboard() {
     }
 
     try {
-      const res = await axios.get('http://localhost:5000/api/superadmin/tenants');
+      const res = await axios.get(`${API_URL}/superadmin/tenants`);
       if (res.data && Array.isArray(res.data)) {
         const normalized = res.data.map(c => ({
           id: c._id || c.id,
@@ -6070,7 +6074,7 @@ export default function Dashboard() {
     localStorage.setItem("launchos_superadmin_tenants", JSON.stringify(updatedList));
 
     try {
-      const res = await axios.post('http://localhost:5000/api/superadmin/create-tenant', {
+      const res = await axios.post(`${API_URL}/superadmin/create-tenant`, {
         companyName,
         adminName,
         adminEmail,
@@ -6090,7 +6094,7 @@ export default function Dashboard() {
     setCompaniesList(updated);
     localStorage.setItem("launchos_superadmin_tenants", JSON.stringify(updated));
     try {
-      await axios.put(`http://localhost:5000/api/superadmin/tenant/${id}/status`, { status: nextStatus });
+      await axios.put(`${API_URL}/superadmin/tenant/${id}/status`, { status: nextStatus });
     } catch (err) {}
   };
 
@@ -6100,144 +6104,103 @@ export default function Dashboard() {
     setCompaniesList(filtered);
     localStorage.setItem("launchos_superadmin_tenants", JSON.stringify(filtered));
     try {
-      await axios.delete(`http://localhost:5000/api/superadmin/tenant/${id}`);
+      await axios.delete(`${API_URL}/superadmin/tenant/${id}`);
     } catch (err) {}
   };
 
-  // 📊 REAL TIME COUNTERS AND METRICS ENGINE
-  const fetchLiveMetrics = () => {
-    const userEmail = currentUser?.email || "default_tenant";
+  // 📊 LIVE METRICS FROM THE SERVER
+  const isCompanyAdmin = currentUser?.role === "admin";
 
-    // Tasks Sync
-    const savedTasks = localStorage.getItem("launchos_tasks");
-    if (savedTasks) {
-      try { setTasks(JSON.parse(savedTasks)); } catch (e) { setTasks([]); }
-    } else {
-      setTasks([
-        { id: 1, text: "Make a new hiring pipeline", tag: "GROWTH", done: true },
-        { id: 2, text: "Setup Launch OS Files", tag: "DEV", done: false },
-        { id: 3, text: "Make a workflow for the HR Desk", tag: "GROWTH", done: true },
-        { id: 4, text: "Write an offer letter for Karan Joshi", tag: "HR", done: false }
-      ]);
-    }
-
-    // Team Count Sync
-    const savedTeam = localStorage.getItem("teamMembers") || localStorage.getItem(`teamMembers_${userEmail}`);
-    if (savedTeam) {
-      try { setTeamCount(JSON.parse(savedTeam).length || 8); } catch (e) { setTeamCount(8); }
-    }
-
-    // Hiring Pipeline Sync
-    const rawCandidates = localStorage.getItem("candidates") || 
-                          localStorage.getItem("launchos_hiring") || 
-                          localStorage.getItem(`launchos_hiring_${userEmail}`) || 
-                          localStorage.getItem(`candidates_${userEmail}`);
-    if (rawCandidates) {
-      try {
-        const hiringList = JSON.parse(rawCandidates);
-        if (Array.isArray(hiringList)) {
-          const finalRoundCount = hiringList.filter(c => {
-            const txt = String(c.pipelineStage || c.stage || c.status || "").toLowerCase();
-            return txt.includes("final") || txt.includes("offer") || txt.includes("accepted") || txt.includes("hired");
-          }).length;
-          setHiringPipeline({ total: hiringList.length, finalRound: finalRoundCount || hiringList.length });
-        }
-      } catch (err) {}
-    }
-
-    // Documents Sync
-    const globalDocsRaw = localStorage.getItem("launchos_documents");
-    const userDocsRaw = localStorage.getItem(`launchos_documents_${userEmail}`);
-    const generatedDocsRaw = localStorage.getItem("launchos_generated_docs");
-    
-    let allParsedDocs = [];
-    if (generatedDocsRaw) {
-      try { const parsed = JSON.parse(generatedDocsRaw); if (Array.isArray(parsed)) allParsedDocs = [...allParsedDocs, ...parsed]; } catch(e){}
-    }
-    if (userDocsRaw) {
-      try { const parsed = JSON.parse(userDocsRaw); if (Array.isArray(parsed)) allParsedDocs = [...allParsedDocs, ...parsed]; } catch(e){}
-    }
-    if (globalDocsRaw) {
-      try { const parsed = JSON.parse(globalDocsRaw); if (Array.isArray(parsed)) allParsedDocs = [...allParsedDocs, ...parsed]; } catch(e){}
-    }
-
-    const uniqueDocsMap = new Map();
-    allParsedDocs.forEach((doc, idx) => {
-      const key = `${doc.title || doc.name}_${doc.recipient || doc.for || idx}`;
-      if (!uniqueDocsMap.has(key)) {
-        uniqueDocsMap.set(key, {
-          title: doc.title || doc.name || "Completion Certificate",
-          recipient: doc.recipient || doc.for || "Mahika Nautiyal",
-          status: doc.status || "Sent",
-          date: doc.date || "02-08-2026"
-        });
-      }
-    });
-
-    const combinedDocs = Array.from(uniqueDocsMap.values());
-    if (combinedDocs.length > 0) {
-      setGeneratedDocs(combinedDocs);
-    } else {
-      setGeneratedDocs([
-        { title: "Completion Certificate", recipient: "Mahika Nautiyal", status: "Sent", date: "02-08-2026" },
-        { title: "Offer Letter", recipient: "Mahika Nautiyal", status: "Sent", date: "02-08-2026" },
-        { title: "Offer Letter", recipient: "Vikas Singh", status: "Sent", date: "02-08-2026" },
-        { title: "Completion Certificate", recipient: "Mahika Nautiyal", status: "Sent", date: "02-08-2026" },
-        { title: "Offer Letter", recipient: "Deepak Kumar", status: "Pending", date: "02-08-2026" },
-        { title: "NDA Agreement", recipient: "Srishti Jha", status: "Pending", date: "02-08-2026" },
-        { title: "Letter of Recommendation", recipient: "Priya Sharma", status: "Pending", date: "02-08-2026" }
-      ]);
-    }
-
-    const downloadedDocs = parseInt(localStorage.getItem("downloaded_docs_count") || "0", 10);
-    setDocsSentCount(10 + downloadedDocs);
-
-    // Meetings Sync
-    const savedMeets = localStorage.getItem("launchos_meetings");
-    let rawMeetings = [];
-    if (savedMeets) {
-      try { rawMeetings = JSON.parse(savedMeets); } catch (e) { rawMeetings = []; }
-    } else {
-      rawMeetings = [
-        { title: "Induction Session", time: "10:30", date: "2026-07-14", frequency: "Once", participants: "Maya Sengar, Shruti Singh, Jagat Pratap, Deepak Singh" }
-      ];
-    }
-
-    // 🕒 FILTER LOGIC: Hide meetings older than 7 days (1 week)
-    const sevenDaysInMs = 7 * 24 * 60 * 60 * 1000;
-    const now = new Date().getTime();
-
-    const filteredMeetings = rawMeetings.filter((meet) => {
-      if (!meet.date) return true;
-      const meetTimestamp = new Date(meet.date).getTime();
-      if (isNaN(meetTimestamp)) return true;
-      
-      // Check if current time has passed meeting date + 7 days
-      return now - meetTimestamp <= sevenDaysInMs;
-    });
-
-    setMeetings(filteredMeetings);
+  const applyDashboard = (data) => {
+    setTeamCount(data.team.total);
+    setNewTeamMembers(data.team.newThisMonth);
+    setHiringPipeline(data.hiring);
+    setDocsSentCount(data.documents.sentThisMonth);
+    setTaskStats({ open: data.tasks.open, dueToday: data.tasks.dueToday, overdue: data.tasks.overdue });
+    // Open tasks first, then most recent
+    setTasks(
+      [...data.tasks.list]
+        .sort((a, b) => (a.status === "Done") - (b.status === "Done"))
+        .map((t) => ({ ...t, done: t.status === "Done" }))
+    );
+    setMeetings(
+      data.meetings.map((m) => ({
+        ...m,
+        participants: m.allTeam ? "All Team" : m.participants.map((p) => p.name).join(", ")
+      }))
+    );
+    setGeneratedDocs(
+      data.documents.list.map((d) => ({
+        title: d.title,
+        recipient: d.recipient,
+        status: d.status,
+        date: new Date(d.updatedAt).toLocaleDateString("en-IN", { day: "2-digit", month: "2-digit", year: "numeric" })
+      }))
+    );
   };
 
   useEffect(() => {
-    fetchLiveMetrics();
-    window.addEventListener("storage", fetchLiveMetrics);
-    window.addEventListener("launchos_data_updated", fetchLiveMetrics);
-    window.addEventListener("launchos_doc_generated", fetchLiveMetrics);
+    if (!isCompanyAdmin) return;
 
-    const liveInterval = setInterval(fetchLiveMetrics, 1000);
+    const loadDashboard = () =>
+      axios
+        .get(`${API_URL}/admin/dashboard`, authHeaders())
+        .then((res) => {
+          applyDashboard(res.data);
+          setDashboardError("");
+        })
+        .catch((err) => setDashboardError(err.response?.data?.message || "Failed to load dashboard"));
+
+    // One-time move of documents this browser recorded before they were saved on the server
+    const legacyKey = `launchos_documents_${currentUser.email}`;
+    let legacyDocs;
+    try {
+      legacyDocs = JSON.parse(localStorage.getItem(legacyKey) || "[]");
+    } catch {
+      legacyDocs = [];
+    }
+
+    const migrate = Array.isArray(legacyDocs) && legacyDocs.length > 0
+      ? Promise.all(
+          legacyDocs
+            .filter((d) => d.title && d.recipient)
+            .map((d) =>
+              axios.post(
+                `${API_URL}/admin/documents`,
+                { title: d.title, recipient: d.recipient, type: d.type || "", status: ["Draft", "Sent", "Review"].includes(d.status) ? d.status : "Sent" },
+                authHeaders()
+              )
+            )
+        ).then(() => localStorage.removeItem(legacyKey))
+      : Promise.resolve();
+
+    migrate.catch(() => {}).finally(loadDashboard);
+
+    // Refresh every minute and whenever the tab regains focus
+    const interval = setInterval(loadDashboard, 60000);
+    window.addEventListener("focus", loadDashboard);
     return () => {
-      window.removeEventListener("storage", fetchLiveMetrics);
-      window.removeEventListener("launchos_data_updated", fetchLiveMetrics);
-      window.removeEventListener("launchos_doc_generated", fetchLiveMetrics);
-      clearInterval(liveInterval);
+      clearInterval(interval);
+      window.removeEventListener("focus", loadDashboard);
     };
-  }, [currentUser]);
+  }, [isCompanyAdmin, authHeaders, currentUser?.email]);
 
-  const toggleTask = (id) => {
-    const updated = tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
-    setTasks(updated);
-    localStorage.setItem("launchos_tasks", JSON.stringify(updated));
+  const toggleTask = async (id) => {
+    const task = tasks.find((t) => t.id === id);
+    if (!task) return;
+
+    try {
+      const res = await axios.patch(
+        `${API_URL}/tasks/${id}/status`,
+        { status: task.done ? "Pending" : "Done" },
+        authHeaders()
+      );
+      const done = res.data.status === "Done";
+      setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status: res.data.status, done } : t)));
+      setTaskStats((prev) => ({ ...prev, open: prev.open + (done ? -1 : 1) }));
+    } catch (err) {
+      setDashboardError(err.response?.data?.message || "Failed to update task");
+    }
   };
 
   const getUserFirstName = () => {
@@ -6352,6 +6315,12 @@ export default function Dashboard() {
         </div>
       </div>
 
+      {dashboardError && (
+        <p style={{ margin: "0 0 16px", padding: "10px 12px", background: "#fef2f2", color: "#b91c1c", borderRadius: "8px", fontSize: "13px" }}>
+          {dashboardError}
+        </p>
+      )}
+
       {/* 📊 METRICS GRID */}
       <div className="stats-grid">
         <div className="stat-card indigo-glow">
@@ -6371,10 +6340,12 @@ export default function Dashboard() {
             <div className="stat-icon-circle sky">📅</div>
             <div>
               <p className="stat-label">OPEN TASKS</p>
-              <h2>{tasks.filter(t => !t.done).length}</h2>
+              <h2>{taskStats.open}</h2>
             </div>
           </div>
-          <span className="sub-text">2 due today</span>
+          <span className="sub-text">
+            {taskStats.dueToday} due today{taskStats.overdue > 0 && ` · ${taskStats.overdue} overdue`}
+          </span>
           <div className="stat-bar sky-bar"></div>
         </div>
 
@@ -6428,7 +6399,7 @@ export default function Dashboard() {
                   <div className="avatar-tag">IN</div>
                   <div className="huddle-info">
                     <h4>{meet.title}</h4>
-                    <p className="huddle-time">🕒 {meet.time} | 📅 {meet.date} ({meet.frequency || "Once"})</p>
+                    <p className="huddle-time">🕒 {meet.time} | 📅 {meet.nextDate || meet.date} ({meet.frequency || "Once"})</p>
                     <p className="huddle-participants">👥 {meet.participants}</p>
                   </div>
                 </div>
@@ -6509,7 +6480,8 @@ export default function Dashboard() {
           <tbody>
             {displayedDocs.map((doc, idx) => {
               const themeClass = getDocThemeClass(doc.title);
-              const isPending = doc.status.toLowerCase() === 'pending';
+              // Draft = compiled but not downloaded yet
+              const isPending = doc.status !== 'Sent';
 
               return (
                 <tr key={idx} className={`doc-card-row ${themeClass}`}>
@@ -6533,13 +6505,13 @@ export default function Dashboard() {
                   <td className="doc-status-cell">
                     <span className={`status-badge ${isPending ? 'status-pending' : 'status-sent'}`}>
                       <span className="status-dot"></span>
-                      {isPending ? 'Pending' : 'Sent'}
+                      {doc.status}
                     </span>
                   </td>
 
                   {/* Date */}
                   <td className="doc-date-cell">
-                    <span className="date-text">{doc.date || "02-08-2026"}</span>
+                    <span className="date-text">{doc.date}</span>
                   </td>
                 </tr>
               );
